@@ -166,7 +166,7 @@ data-aria-dark="Switch to auto color mode">
 </tbody>
 </table>
 </div>
-<p>The full script that generated this still and these GIFs is <a class="reference internal" href="#misc/generate_demo.py"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">misc/generate_demo.py</span></code></span></a>.</p>
+<p>The full script that generated this still and these GIFs is <a class="reference external" href="https://github.com/thorwhalen/burns/blob/HEAD/misc/generate_demo.py"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">misc/generate_demo.py</span></code></span></a>.</p>
 </section>
 <section id="quickstart">
 <h2>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">#</a></h2>
@@ -368,7 +368,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="interop-one-spec-many-renderers">
 <h2>Interop: one spec, many renderers<a class="headerlink" href="#interop-one-spec-many-renderers" title="Link to this heading">#</a></h2>
-<p>A <code class="docutils literal notranslate"><span class="pre">BurnsPath</span></code> serializes to a small versioned JSON document via <code class="docutils literal notranslate"><span class="pre">path.to_dict()</span></code> (and back via <code class="docutils literal notranslate"><span class="pre">BurnsPath.from_dict(...)</span></code>). That is the wire format, and it is already shared across two languages: <a class="reference external" href="https://www.npmjs.com/package/kenburnz"><code class="docutils literal notranslate"><span class="pre">kenburnz</span></code></a> is a TypeScript port of the same <code class="docutils literal notranslate"><span class="pre">evaluate(t)</span></code> math, living in this repo’s <a class="reference internal" href="#ts"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">ts/</span></code></span></a> directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs <code class="docutils literal notranslate"><span class="pre">.webm</span></code> exporter, and <code class="docutils literal notranslate"><span class="pre">mountPathEntry</span></code> — a headless component for <em>authoring</em> a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">BurnsPath</span></code> serializes to a small versioned JSON document via <code class="docutils literal notranslate"><span class="pre">path.to_dict()</span></code> (and back via <code class="docutils literal notranslate"><span class="pre">BurnsPath.from_dict(...)</span></code>). That is the wire format, and it is already shared across two languages: <a class="reference external" href="https://www.npmjs.com/package/kenburnz"><code class="docutils literal notranslate"><span class="pre">kenburnz</span></code></a> is a TypeScript port of the same <code class="docutils literal notranslate"><span class="pre">evaluate(t)</span></code> math, living in this repo’s <a class="reference external" href="https://github.com/thorwhalen/burns/tree/HEAD/ts"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">ts/</span></code></span></a> directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs <code class="docutils literal notranslate"><span class="pre">.webm</span></code> exporter, and <code class="docutils literal notranslate"><span class="pre">mountPathEntry</span></code> — a headless component for <em>authoring</em> a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.</p>
 </section>
 <section id="api">
 <h2>API<a class="headerlink" href="#api" title="Link to this heading">#</a></h2>
@@ -386,7 +386,7 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BurnsPath</span></code></p></td>
 <td><p>The motion spec. <code class="docutils literal notranslate"><span class="pre">.evaluate(t)</span> <span class="pre">-&gt;</span> <span class="pre">Rect</span></code>, <code class="docutils literal notranslate"><span class="pre">.from_start_end</span></code>, <code class="docutils literal notranslate"><span class="pre">.push_in</span></code>, <code class="docutils literal notranslate"><span class="pre">.reversed</span></code>, <code class="docutils literal notranslate"><span class="pre">.to_dict</span></code> / <code class="docutils literal notranslate"><span class="pre">.from_dict</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ken_burns_path(index,</span> <span class="pre">*,</span> <span class="pre">style=&quot;push&quot;,</span> <span class="pre">zoom=1.10,</span> <span class="pre">pan=0.03,</span> <span class="pre">easing=&quot;ease-in-out&quot;,</span> <span class="pre">output_aspect=None,</span> <span class="pre">image_aspect=None)</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ken_burns_path(index,</span> <span class="pre">*,</span> <span class="pre">style=&quot;push&quot;,</span> <span class="pre">zoom=1.18,</span> <span class="pre">pan=0.06,</span> <span class="pre">easing=&quot;ease-in-out&quot;,</span> <span class="pre">output_aspect=None,</span> <span class="pre">image_aspect=None)</span></code></p></td>
 <td><p>Deterministic per-index <code class="docutils literal notranslate"><span class="pre">BurnsPath</span></code> for a sequence.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">salient_box(image,</span> <span class="pre">*,</span> <span class="pre">downscale=320,</span> <span class="pre">threshold_pct=72.0,</span> <span class="pre">trim_pct=4.0,</span> <span class="pre">pad=0.05,</span> <span class="pre">min_size=0.35)</span></code></p></td>
@@ -428,7 +428,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-11-23 06:49 UTC from <a href="https://github.com/reeleehq/burns/commit/035bdb5f62334c7f50013e3cd8efe7f9f3d536c6">035bdb5</a> (main) · burns 0.0.30 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-11-30 13:21 UTC from <a href="https://github.com/reeleehq/burns/commit/3b229111ff7c802658d36822c8495991728ced12">3b22911</a> (main) · burns 0.0.31 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -463,7 +463,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=61a342a2"></script>
+      <script src="_static/documentation_options.js?v=c5dbc6bb"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

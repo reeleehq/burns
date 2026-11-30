@@ -211,7 +211,7 @@ its `width / height`, or its `(width, height)` size.
 
 alias of [`float`](https://docs.python.org/3/builtins/functions.html#float) | [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### burns.path.ken_burns_path(index, , style='push', zoom=1.1, pan=0.03, easing='ease-in-out', output_aspect=None, image_aspect=None, focus=None)
+### burns.path.ken_burns_path(index, , style='push', zoom=1.18, pan=0.06, easing='ease-in-out', output_aspect=None, image_aspect=None, focus=None)
 
 A deterministic [`BurnsPath`](#burns.path.BurnsPath) for the `index`-th image of a sequence.
 

@@ -543,7 +543,7 @@ generation lazy via one global `make_frame(t)` closure.
 * **Returns:**
   The written mp4 [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path).
 
-### burns.ken_burns_path(index, , style='push', zoom=1.1, pan=0.03, easing='ease-in-out', output_aspect=None, image_aspect=None, focus=None)
+### burns.ken_burns_path(index, , style='push', zoom=1.18, pan=0.06, easing='ease-in-out', output_aspect=None, image_aspect=None, focus=None)
 
 A deterministic [`BurnsPath`](#burns.BurnsPath) for the `index`-th image of a sequence.
 

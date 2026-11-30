@@ -1,4 +1,4 @@
-> built 2026-11-23 06:49 UTC from 035bdb5 (main) · burns 0.0.30. Details: build_info.json
+> built 2026-11-30 13:21 UTC from 3b22911 (main) · burns 0.0.31. Details: build_info.json
 
 # index.html.md
 
@@ -249,7 +249,7 @@ A `BurnsPath` serializes to a small versioned JSON document via `path.to_dict()`
 |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Rect(x, y, w, h)`                                                                                                                                                    | A normalized viewport over the image. `.from_center_zoom`, `.clamped`, `.to_pixels`, `.zoom`, `.center`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `BurnsPath`                                                                                                                                                           | The motion spec. `.evaluate(t) -> Rect`, `.from_start_end`, `.push_in`, `.reversed`, `.to_dict` / `.from_dict`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `ken_burns_path(index, *, style="push", zoom=1.10, pan=0.03, easing="ease-in-out", output_aspect=None, image_aspect=None)`                                            | Deterministic per-index `BurnsPath` for a sequence.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `ken_burns_path(index, *, style="push", zoom=1.18, pan=0.06, easing="ease-in-out", output_aspect=None, image_aspect=None)`                                            | Deterministic per-index `BurnsPath` for a sequence.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `salient_box(image, *, downscale=320, threshold_pct=72.0, trim_pct=4.0, pad=0.05, min_size=0.35)`                                                                     | Estimate the busy/detailed region of an image as a normalized `(x, y, w, h)` box.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `content_aware_path(img_w, img_h, *, subject=None, faces=(), index=0, output_aspect=None, zoom=1.3, min_zoom=1.05, keep_pad=0.18, mode="auto", easing="ease-in-out")` | Pure geometry: a `BurnsPath` that keeps a keep-region framed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `content_aware_path_for(image, *, subject=None, faces=(), faces_detector=None, index=0, output_aspect=None, **kwargs)`                                                | The same, deriving subject (`salient_box`) and faces from the image itself. An explicit `subject` replaces the saliency estimate, which is then not computed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -1274,7 +1274,7 @@ generation lazy via one global `make_frame(t)` closure.
 * **Returns:**
   The written mp4 [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path).
 
-### burns.ken_burns_path(index, , style='push', zoom=1.1, pan=0.03, easing='ease-in-out', output_aspect=None, image_aspect=None, focus=None)
+### burns.ken_burns_path(index, , style='push', zoom=1.18, pan=0.06, easing='ease-in-out', output_aspect=None, image_aspect=None, focus=None)
 
 A deterministic [`BurnsPath`](_autosummary/burns.html.md#burns.BurnsPath) for the `index`-th image of a sequence.
 
@@ -2193,7 +2193,7 @@ its `width / height`, or its `(width, height)` size.
 
 alias of [`float`](https://docs.python.org/3/builtins/functions.html#float) | [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### burns.path.ken_burns_path(index, , style='push', zoom=1.1, pan=0.03, easing='ease-in-out', output_aspect=None, image_aspect=None, focus=None)
+### burns.path.ken_burns_path(index, , style='push', zoom=1.18, pan=0.06, easing='ease-in-out', output_aspect=None, image_aspect=None, focus=None)
 
 A deterministic [`BurnsPath`](_autosummary/burns.path.html.md#burns.path.BurnsPath) for the `index`-th image of a sequence.
 
@@ -2542,18 +2542,16 @@ Render one image into a pan/zoom video from a `BurnsPath`.
 
 # About this build
 
-This documentation was built on **2026-11-23 06:49 UTC** from commit <a href="https://github.com/reeleehq/burns/commit/035bdb5f62334c7f50013e3cd8efe7f9f3d536c6"><code>035bdb5</code></a> on branch <code>main</code>, for **burns 0.0.30** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-30 13:21 UTC** from commit <a href="https://github.com/reeleehq/burns/commit/3b229111ff7c802658d36822c8495991728ced12"><code>3b22911</code></a> on branch <code>main</code>, for **burns 0.0.31** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.30) is behind the latest release on PyPI (0.0.31): `pip install burns` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/burns/commit/035bdb5f62334c7f50013e3cd8efe7f9f3d536c6"><code>035bdb5f62334c7f50013e3cd8efe7f9f3d536c6</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/burns/commit/3b229111ff7c802658d36822c8495991728ced12"><code>3b229111ff7c802658d36822c8495991728ced12</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -2564,15 +2562,15 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/burns</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/burns/actions/runs/45126395764">45126395764</a>       |
+| Run          | <a href="https://github.com/reeleehq/burns/actions/runs/46427184866">46427184866</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>035bdb5f62334c7f50013e3cd8efe7f9f3d536c6</code> (in the history of the built commit) |
+| Event commit | <code>3b229111ff7c802658d36822c8495991728ced12</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.23  |
+| epythet  | 0.2.25  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -2591,14 +2589,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/burns/0.0.31/">0.0.31</a>, newer than the documented version (0.0.30).
+Latest release: <a href="https://pypi.org/project/burns/0.0.31/">0.0.31</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/burns && cd burns
-git checkout 035bdb5f62334c7f50013e3cd8efe7f9f3d536c6
-pip install "epythet==0.2.23"
+git checkout 3b229111ff7c802658d36822c8495991728ced12
+pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
