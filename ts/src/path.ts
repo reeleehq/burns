@@ -294,8 +294,8 @@ export function kenBurnsPath(
   index: number,
   {
     style = 'push',
-    zoom = 1.1,
-    pan = 0.03,
+    zoom = 1.18,
+    pan = 0.06,
     easing = DFLT_EASING,
     outputAspect = null,
     imageAspect = null,

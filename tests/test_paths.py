@@ -309,7 +309,7 @@ def test_ken_burns_focus_none_is_the_index_path():
     from burns import ken_burns_path
 
     end = ken_burns_path(1).evaluate(1.0)
-    assert (round(end.x, 6), round(end.y, 6), round(end.w, 6)) == (0.024255, 0.066655, 0.909091)
+    assert (round(end.x, 6), round(end.y, 6), round(end.w, 6)) == (0.033871, 0.118671, 0.847458)
     for i in (1, 2, 3, 4):
         assert ken_burns_path(i, focus=None) == ken_burns_path(i)
 
