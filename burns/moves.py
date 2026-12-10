@@ -97,7 +97,7 @@ __all__ = [
 #: ``importlib.metadata.version("burns")`` is unreliable here besides.
 RESOLVER_IMPL_VERSION: int = 2
 # 2: a diffuse saliency keep-region is a centre hint, not a cap, and saliency
-#    can be confined to a ``content_box`` (thorwhalen/burns#21).
+#    can be confined to a ``content_box`` (reeleehq/burns#21).
 
 #: The area (share of the picture) around which a saliency keep-region that
 #: reaches the borders stops being a subject and becomes a centre hint.

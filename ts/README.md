@@ -1,6 +1,6 @@
 # kenburnz
 
-A TypeScript port of the [`burns`](https://github.com/thorwhalen/burns) Ken
+A TypeScript port of the [`burns`](https://github.com/reeleehq/burns) Ken
 Burns **motion spec**: a pure, time-parameterized `BurnsPath.evaluate(t) → Rect`
 plus the cover-crop pixel geometry (`sampleBox`), a **WebCodecs** video exporter,
 and a zero-cost **CSS preview** for the browser. The spec math is pinned
