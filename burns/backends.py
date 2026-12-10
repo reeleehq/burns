@@ -181,7 +181,7 @@ RENDER_BACKENDS: dict[str, Callable[..., Path]] = {
 #: (measured ~47 dB, dominated by resampler choice rather than by anything
 #: either does wrong), so flipping the default would silently change the output
 #: of every existing caller. The speed advantage that motivates the ffmpeg path
-#: is also still unmeasured — see thorwhalen/burns#12.
+#: is also still unmeasured — see reeleehq/burns#12.
 DFLT_BACKEND = "pillow"
 
 

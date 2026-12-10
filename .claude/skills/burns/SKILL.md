@@ -257,7 +257,7 @@ Two ship:
 - **`"pillow"` (default)** — lazy moviepy + per-frame Pillow resampling,
   jitter-free, and the only one with no constraints on the path.
 - **`"ffmpeg"`** — one process. The path is sampled and compiled to a filter
-  graph by [`looks`](https://github.com/thorwhalen/looks), and burns runs the
+  graph by [`looks`](https://github.com/reeleehq/looks), and burns runs the
   argv. `burns` owns the authored geometry, `looks` owns compiling it.
 
 They are **not pixel-identical**: ~52 dB apart on a smooth image, ~34 dB on hard

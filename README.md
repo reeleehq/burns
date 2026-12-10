@@ -14,7 +14,7 @@ No system `ffmpeg` is required: `moviepy` brings its own through `imageio-ffmpeg
 
 Starting from a single still image:
 
-<img src="https://raw.githubusercontent.com/thorwhalen/burns/main/assets/demo_landscape.jpg" width="640" alt="input still image">
+<img src="https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_landscape.jpg" width="640" alt="input still image">
 
 …two lines of code turn it into two different Ken Burns films — a slow zoom-in ("push") and a lateral pan ("drift"):
 
@@ -32,7 +32,7 @@ ken_burns_video(
 
 | `style="push"` — eased zoom-in | `style="drift"` — lateral pan |
 | :---: | :---: |
-| ![push](https://raw.githubusercontent.com/thorwhalen/burns/main/assets/demo_push.gif) | ![drift](https://raw.githubusercontent.com/thorwhalen/burns/main/assets/demo_drift.gif) |
+| ![push](https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_push.gif) | ![drift](https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_drift.gif) |
 
 The full script that generated this still and these GIFs is [`misc/generate_demo.py`](misc/generate_demo.py).
 
@@ -56,7 +56,7 @@ That's it. The result is an mp4 that slowly zooms into the center of `photo.jpg`
 | backend | how | when |
 |---|---|---|
 | `"pillow"` *(default)* | one `moviepy` frame at a time, resampled in Python | the quality default, and the only one with no constraints on the path |
-| `"ffmpeg"` | one process: the path is compiled to a filter graph by [`looks`](https://github.com/thorwhalen/looks) and handed to `ffmpeg` | when you want a single decode/encode instead of per-frame Python |
+| `"ffmpeg"` | one process: the path is compiled to a filter graph by [`looks`](https://github.com/reeleehq/looks) and handed to `ffmpeg` | when you want a single decode/encode instead of per-frame Python |
 
 The split follows the rule the two packages share: **`burns` owns the authored geometry, `looks` owns compiling it, and `burns` runs the argv.** `looks` never starts a process that produces media — that is its own invariant.
 

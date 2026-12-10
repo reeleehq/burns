@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/thorwhalen/burns.git",
+    "url": "git+https://github.com/reeleehq/burns.git",
     "directory": "ts"
   },
-  "homepage": "https://github.com/thorwhalen/burns/tree/main/ts#readme",
-  "bugs": "https://github.com/thorwhalen/burns/issues",
+  "homepage": "https://github.com/reeleehq/burns/tree/main/ts#readme",
+  "bugs": "https://github.com/reeleehq/burns/issues",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
