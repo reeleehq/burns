@@ -1,4 +1,4 @@
-> built 2026-11-30 13:21 UTC from 3b22911 (main) · burns 0.0.31. Details: build_info.json
+> built 2026-12-10 18:04 UTC from af18b32 (main) · burns 0.0.32. Details: build_info.json
 
 # index.html.md
 
@@ -20,7 +20,7 @@ No system `ffmpeg` is required: `moviepy` brings its own through `imageio-ffmpeg
 
 Starting from a single still image:
 
-![input still image](https://raw.githubusercontent.com/thorwhalen/burns/main/assets/demo_landscape.jpg)
+![input still image](https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_landscape.jpg)
 
 …two lines of code turn it into two different Ken Burns films — a slow zoom-in (“push”) and a lateral pan (“drift”):
 
@@ -36,9 +36,9 @@ ken_burns_video(
 )
 ```
 
-| `style="push"` — eased zoom-in                                                        | `style="drift"` — lateral pan                                                           |
-|---------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| ![push](https://raw.githubusercontent.com/thorwhalen/burns/main/assets/demo_push.gif) | ![drift](https://raw.githubusercontent.com/thorwhalen/burns/main/assets/demo_drift.gif) |
+| `style="push"` — eased zoom-in                                                      | `style="drift"` — lateral pan                                                         |
+|-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| ![push](https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_push.gif) | ![drift](https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_drift.gif) |
 
 The full script that generated this still and these GIFs is [`misc/generate_demo.py`]().
 
@@ -59,10 +59,10 @@ That’s it. The result is an mp4 that slowly zooms into the center of `photo.jp
 
 `ken_burns_video(..., backend=...)` picks how the frames are made:
 
-| backend                 | how                                                                                                                          | when                                                                  |
-|-------------------------|------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
-| `"pillow"`  *(default)* | one `moviepy` frame at a time, resampled in Python                                                                           | the quality default, and the only one with no constraints on the path |
-| `"ffmpeg"`              | one process: the path is compiled to a filter graph by [`looks`](https://github.com/thorwhalen/looks) and handed to `ffmpeg` | when you want a single decode/encode instead of per-frame Python      |
+| backend                 | how                                                                                                                        | when                                                                  |
+|-------------------------|----------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
+| `"pillow"`  *(default)* | one `moviepy` frame at a time, resampled in Python                                                                         | the quality default, and the only one with no constraints on the path |
+| `"ffmpeg"`              | one process: the path is compiled to a filter graph by [`looks`](https://github.com/reeleehq/looks) and handed to `ffmpeg` | when you want a single decode/encode instead of per-frame Python      |
 
 The split follows the rule the two packages share: **`burns` owns the authored geometry, `looks` owns compiling it, and `burns` runs the argv.** `looks` never starts a process that produces media — that is its own invariant.
 
@@ -308,7 +308,7 @@ Still `pillow`, deliberately. The two backends are NOT pixel-equivalent
 (measured ~47 dB, dominated by resampler choice rather than by anything
 either does wrong), so flipping the default would silently change the output
 of every existing caller. The speed advantage that motivates the ffmpeg path
-is also still unmeasured — see thorwhalen/burns#12.
+is also still unmeasured — see reeleehq/burns#12.
 
 ### *class* burns.backends.RenderBackend(\*args, \*\*kwargs)
 
@@ -2542,7 +2542,7 @@ Render one image into a pan/zoom video from a `BurnsPath`.
 
 # About this build
 
-This documentation was built on **2026-11-30 13:21 UTC** from commit <a href="https://github.com/reeleehq/burns/commit/3b229111ff7c802658d36822c8495991728ced12"><code>3b22911</code></a> on branch <code>main</code>, for **burns 0.0.31** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 18:04 UTC** from commit <a href="https://github.com/reeleehq/burns/commit/af18b3218409af473d60ee5d1aa78666661ff030"><code>af18b32</code></a> on branch <code>main</code>, for **burns 0.0.32** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -2551,7 +2551,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/burns/commit/3b229111ff7c802658d36822c8495991728ced12"><code>3b229111ff7c802658d36822c8495991728ced12</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/burns/commit/af18b3218409af473d60ee5d1aa78666661ff030"><code>af18b3218409af473d60ee5d1aa78666661ff030</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -2562,15 +2562,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/burns</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/burns/actions/runs/46427184866">46427184866</a>       |
+| Run          | <a href="https://github.com/reeleehq/burns/actions/runs/48610447935">48610447935</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>3b229111ff7c802658d36822c8495991728ced12</code> (in the history of the built commit) |
+| Event commit | <code>af18b3218409af473d60ee5d1aa78666661ff030</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -2589,14 +2589,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/burns/0.0.31/">0.0.31</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/burns/0.0.32/">0.0.32</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/burns && cd burns
-git checkout 3b229111ff7c802658d36822c8495991728ced12
-pip install "epythet==0.2.25"
+git checkout af18b3218409af473d60ee5d1aa78666661ff030
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
@@ -2621,22 +2621,22 @@ Skills are folders holding a `SKILL.md` (the [Agent Skills](https://agentskills.
 
 Use when turning a still image (or a sequence of stills) into a pan/zoom video — the “Ken Burns effect” — OR when building a UI to author/select the motion path. Triggers on “ken burns”, “pan and zoom a photo”, “animate a still image”, “make a slideshow with motion”, “zoom into an image as video”, “photo to video”, any use of ken_burns_video / ken_burns_film / ken_burns_path / BurnsPath; on content-aware framing: “keep the subject/face in frame”, “don’t pan over the sky”, content_aware_path / content_aware_path_for / salient_box; on STORING a move as data rather than geometry: “save the camera move”, “the same move on a different picture”, “named camera moves”, MOVES / resolve_move / choose_move / move_kind, push_in / pull_out / drift_left / hold / auto; AND on the TypeScript side: “kenburnz”, “ken burns path entry / selection / cropper UI”, “author a BurnsPath”, mountPathEntry, or work under ts/. Use BEFORE hand-rolling moviepy crop/resize-per-frame logic or a bespoke crop-rect UI.
 
-Source: [`.claude/skills/burns`](https://github.com/thorwhalen/burns/tree/HEAD/.claude/skills/burns).
+Source: [`.claude/skills/burns`](https://github.com/reeleehq/burns/tree/HEAD/.claude/skills/burns).
 
 ## Instruction files
 
 Files agents read before working in this repository.
 
-- [`CLAUDE.md`](https://github.com/thorwhalen/burns/tree/HEAD/CLAUDE.md): read by Claude Code
+- [`CLAUDE.md`](https://github.com/reeleehq/burns/tree/HEAD/CLAUDE.md): read by Claude Code
 
 ## Machine-readable documentation
 
 This site publishes the same documentation in forms that fit an agent’s context window:
 
-- [`llms.txt`](https://thorwhalen.github.io/burns/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
-- [`burns.md`](https://thorwhalen.github.io/burns/burns.md): the whole documentation as one Markdown file
+- [`llms.txt`](https://reeleehq.github.io/burns/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
+- [`burns.md`](https://reeleehq.github.io/burns/burns.md): the whole documentation as one Markdown file
 - `<page>.html.md`: a rendered Markdown twin of every page, advertised from each page’s `<head>` with `<link rel="alternate" type="text/markdown">`
-- [`objects.inv`](https://thorwhalen.github.io/burns/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
+- [`objects.inv`](https://reeleehq.github.io/burns/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
 
 
 # api.html.md

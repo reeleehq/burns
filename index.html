@@ -40,7 +40,7 @@
   <input type="text" name="q" placeholder="Search" />
   <kbd>/</kbd>
 </form><div class="sy-head-socials">
-  <a href="https://github.com/thorwhalen/burns" aria-label="GitHub">
+  <a href="https://github.com/reeleehq/burns" aria-label="GitHub">
     <iconify-icon icon="simple-icons:github"></iconify-icon>
   </a></div></div>
     </div>
@@ -138,7 +138,7 @@ data-aria-dark="Switch to auto color mode">
 <section id="demo">
 <h2>Demo<a class="headerlink" href="#demo" title="Link to this heading">#</a></h2>
 <p>Starting from a single still image:</p>
-<a class="reference internal image-reference" href="https://raw.githubusercontent.com/thorwhalen/burns/main/assets/demo_landscape.jpg"><img alt="input still image" src="https://raw.githubusercontent.com/thorwhalen/burns/main/assets/demo_landscape.jpg" width="640" />
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_landscape.jpg"><img alt="input still image" src="https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_landscape.jpg" width="640" />
 </a>
 <p>…two lines of code turn it into two different Ken Burns films — a slow zoom-in (“push”) and a lateral pan (“drift”):</p>
 <!-- wads-docs: skip needs an image file in the working directory -->
@@ -160,13 +160,13 @@ data-aria-dark="Switch to auto color mode">
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td class="text-center"><p><img alt="push" src="https://raw.githubusercontent.com/thorwhalen/burns/main/assets/demo_push.gif" /></p></td>
-<td class="text-center"><p><img alt="drift" src="https://raw.githubusercontent.com/thorwhalen/burns/main/assets/demo_drift.gif" /></p></td>
+<tr class="row-even"><td class="text-center"><p><img alt="push" src="https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_push.gif" /></p></td>
+<td class="text-center"><p><img alt="drift" src="https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_drift.gif" /></p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The full script that generated this still and these GIFs is <a class="reference external" href="https://github.com/thorwhalen/burns/blob/HEAD/misc/generate_demo.py"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">misc/generate_demo.py</span></code></span></a>.</p>
+<p>The full script that generated this still and these GIFs is <a class="reference external" href="https://github.com/reeleehq/burns/blob/HEAD/misc/generate_demo.py"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">misc/generate_demo.py</span></code></span></a>.</p>
 </section>
 <section id="quickstart">
 <h2>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">#</a></h2>
@@ -196,7 +196,7 @@ data-aria-dark="Switch to auto color mode">
 <td><p>the quality default, and the only one with no constraints on the path</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;ffmpeg&quot;</span></code></p></td>
-<td><p>one process: the path is compiled to a filter graph by <a class="reference external" href="https://github.com/thorwhalen/looks"><code class="docutils literal notranslate"><span class="pre">looks</span></code></a> and handed to <code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code></p></td>
+<td><p>one process: the path is compiled to a filter graph by <a class="reference external" href="https://github.com/reeleehq/looks"><code class="docutils literal notranslate"><span class="pre">looks</span></code></a> and handed to <code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code></p></td>
 <td><p>when you want a single decode/encode instead of per-frame Python</p></td>
 </tr>
 </tbody>
@@ -368,7 +368,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="interop-one-spec-many-renderers">
 <h2>Interop: one spec, many renderers<a class="headerlink" href="#interop-one-spec-many-renderers" title="Link to this heading">#</a></h2>
-<p>A <code class="docutils literal notranslate"><span class="pre">BurnsPath</span></code> serializes to a small versioned JSON document via <code class="docutils literal notranslate"><span class="pre">path.to_dict()</span></code> (and back via <code class="docutils literal notranslate"><span class="pre">BurnsPath.from_dict(...)</span></code>). That is the wire format, and it is already shared across two languages: <a class="reference external" href="https://www.npmjs.com/package/kenburnz"><code class="docutils literal notranslate"><span class="pre">kenburnz</span></code></a> is a TypeScript port of the same <code class="docutils literal notranslate"><span class="pre">evaluate(t)</span></code> math, living in this repo’s <a class="reference external" href="https://github.com/thorwhalen/burns/tree/HEAD/ts"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">ts/</span></code></span></a> directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs <code class="docutils literal notranslate"><span class="pre">.webm</span></code> exporter, and <code class="docutils literal notranslate"><span class="pre">mountPathEntry</span></code> — a headless component for <em>authoring</em> a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">BurnsPath</span></code> serializes to a small versioned JSON document via <code class="docutils literal notranslate"><span class="pre">path.to_dict()</span></code> (and back via <code class="docutils literal notranslate"><span class="pre">BurnsPath.from_dict(...)</span></code>). That is the wire format, and it is already shared across two languages: <a class="reference external" href="https://www.npmjs.com/package/kenburnz"><code class="docutils literal notranslate"><span class="pre">kenburnz</span></code></a> is a TypeScript port of the same <code class="docutils literal notranslate"><span class="pre">evaluate(t)</span></code> math, living in this repo’s <a class="reference external" href="https://github.com/reeleehq/burns/tree/HEAD/ts"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">ts/</span></code></span></a> directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs <code class="docutils literal notranslate"><span class="pre">.webm</span></code> exporter, and <code class="docutils literal notranslate"><span class="pre">mountPathEntry</span></code> — a headless component for <em>authoring</em> a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.</p>
 </section>
 <section id="api">
 <h2>API<a class="headerlink" href="#api" title="Link to this heading">#</a></h2>
@@ -428,7 +428,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-11-30 13:21 UTC from <a href="https://github.com/reeleehq/burns/commit/3b229111ff7c802658d36822c8495991728ced12">3b22911</a> (main) · burns 0.0.31 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-10 18:04 UTC from <a href="https://github.com/reeleehq/burns/commit/af18b3218409af473d60ee5d1aa78666661ff030">af18b32</a> (main) · burns 0.0.32 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -457,13 +457,13 @@ data-aria-dark="Switch to auto color mode">
   </p>
 </div>
       <div class="sy-foot-socials">
-  <a href="https://github.com/thorwhalen/burns" aria-label="GitHub">
+  <a href="https://github.com/reeleehq/burns" aria-label="GitHub">
     <iconify-icon icon="simple-icons:github"></iconify-icon>
   </a></div>
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=c5dbc6bb"></script>
+      <script src="_static/documentation_options.js?v=f2234cd1"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

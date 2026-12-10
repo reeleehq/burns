@@ -41,7 +41,7 @@ Still `pillow`, deliberately. The two backends are NOT pixel-equivalent
 (measured ~47 dB, dominated by resampler choice rather than by anything
 either does wrong), so flipping the default would silently change the output
 of every existing caller. The speed advantage that motivates the ffmpeg path
-is also still unmeasured — see thorwhalen/burns#12.
+is also still unmeasured — see reeleehq/burns#12.
 
 ### *class* burns.backends.RenderBackend(\*args, \*\*kwargs)
 

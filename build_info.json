@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-30T13:21:40Z",
+  "built_at": "2026-12-10T18:04:44Z",
   "package": {
     "name": "burns",
-    "version": "0.0.31",
+    "version": "0.0.32",
     "display_name": "burns",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "3b229111ff7c802658d36822c8495991728ced12",
-    "short_commit": "3b22911",
+    "commit": "af18b3218409af473d60ee5d1aa78666661ff030",
+    "short_commit": "af18b32",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/burns",
-    "commit_url": "https://github.com/reeleehq/burns/commit/3b229111ff7c802658d36822c8495991728ced12",
+    "commit_url": "https://github.com/reeleehq/burns/commit/af18b3218409af473d60ee5d1aa78666661ff030",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/burns",
-    "sha": "3b229111ff7c802658d36822c8495991728ced12",
+    "sha": "af18b3218409af473d60ee5d1aa78666661ff030",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "46427184866",
-    "run_url": "https://github.com/reeleehq/burns/actions/runs/46427184866",
+    "run_id": "48610447935",
+    "run_url": "https://github.com/reeleehq/burns/actions/runs/48610447935",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.25",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.31",
+    "latest": "0.0.32",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/burns && cd burns\ngit checkout 3b229111ff7c802658d36822c8495991728ced12\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/burns && cd burns\ngit checkout af18b3218409af473d60ee5d1aa78666661ff030\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,
