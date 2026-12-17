@@ -35,8 +35,10 @@ non-repetitive motion without hand-authoring rectangles.
 
 ### Module Attributes
 
-| [`ImageAspect`](#burns.path.ImageAspect)   | its `width / height`, or its `(width, height)` size.   |
-|----------------------------------------------------------------|--------------------------------------------------------|
+| [`WANDER_ZOOM_MAX`](#burns.path.WANDER_ZOOM_MAX)   | `style="wander"` defaults (a keyword of [`ken_burns_path()`](#burns.path.ken_burns_path) each).   |
+|--------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| [`WANDER_STEPS`](#burns.path.WANDER_STEPS)      | the smoothness of the route.                                                                                       |
+| [`ImageAspect`](#burns.path.ImageAspect)       | its `width / height`, or its `(width, height)` size.                                                               |
 
 ### Functions
 
@@ -127,7 +129,7 @@ True
 * **Return type:**
   [`BurnsPath`](#burns.path.BurnsPath)
 
-#### *classmethod* from_start_end(start, end, , easing='ease-in-out', output_aspect=None)
+#### *classmethod* from_start_end(start, end, `*`, easing='ease-in-out', output_aspect=None)
 
 The canonical two-rectangle Ken Burns case (Start frame -> End frame).
 
@@ -142,7 +144,7 @@ BurnsPath(keyframes=((0.0, Rect(...)), (1.0, Rect(...))), ...)
 * **Return type:**
   [`BurnsPath`](#burns.path.BurnsPath)
 
-#### *classmethod* push_in(zoom=1.3, , to=(0.5, 0.5), easing='ease-in-out', output_aspect=None, image_aspect=None)
+#### *classmethod* push_in(zoom=1.3, `*`, to=(0.5, 0.5), easing='ease-in-out', output_aspect=None, image_aspect=None)
 
 The 90%-case constructor: a slow push from the full image toward
 `to` at `zoom`.
@@ -211,7 +213,18 @@ its `width / height`, or its `(width, height)` size.
 
 alias of [`float`](https://docs.python.org/3/builtins/functions.html#float) | [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### burns.path.ken_burns_path(index, , style='push', zoom=1.18, pan=0.06, easing='ease-in-out', output_aspect=None, image_aspect=None, focus=None)
+### burns.path.WANDER_STEPS *= 8*
+
+the smoothness of the route.
+
+* **Type:**
+  Keyframes per leg between two points of interest
+
+### burns.path.WANDER_ZOOM_MAX *= 1.4*
+
+`style="wander"` defaults (a keyword of [`ken_burns_path()`](#burns.path.ken_burns_path) each).
+
+### burns.path.ken_burns_path(index, `*`, style='push', zoom=1.18, pan=0.06, easing=None, output_aspect=None, image_aspect=None, focus=None, seed=0, zoom_max=1.4, points=4, focals=())
 
 A deterministic [`BurnsPath`](#burns.path.BurnsPath) for the `index`-th image of a sequence.
 
@@ -221,7 +234,7 @@ args always return an identical path. Duration is *not* part of the path — it
 is a render-time parameter (pass it to [`burns.ken_burns_video()`](burns.html.md#burns.ken_burns_video) /
 [`burns.ken_burns_film()`](burns.html.md#burns.ken_burns_film)).
 
-Two styles:
+Three styles:
 
 - `style="push"` (default) — the “cinematic push”: one slow zoom toward an
   off-center focal point. **Odd indices push in, even indices pull out**, so a
@@ -230,15 +243,24 @@ Two styles:
 - `style="drift"` — pure horizontal pan at a constant zoom, alternating
   direction per index (odd drifts right, even left). `zoom` is ignored;
   drift derives its own zoom from `pan` so the slide is visible.
+- `style="wander"` — a travelling path for long backgrounds: the window
+  visits `points` random points of interest, zooming anywhere in
+  `[1, zoom_max]`, along one smooth (Catmull-Rom) route with no stops and
+  no sudden turns. It is a pure function of `(seed, index, aspect, zoom_max,
+  points, focals)` — the TypeScript `kenBurnsPath` returns the same path
+  (held by the golden vectors), so a browser preview and a server render
+  draw the same motion. The window never leaves the image and keeps the
+  output aspect. `zoom`, `pan` and `focus` are ignored.
 
 * **Parameters:**
   * **index** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – the image’s 1-based position in the sequence.
-  * **style** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"push"` (default) or `"drift"`.
+  * **style** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"push"` (default), `"drift"` or `"wander"`.
   * **zoom** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – the zoomed-end magnification (> 1.0) for `"push"`.
   * **pan** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – focal-point offset (`"push"`) or total horizontal travel
     (`"drift"`), in `[0, 1]` image units.
-  * **easing** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`float`](https://docs.python.org/3/builtins/functions.html#float)], [`float`](https://docs.python.org/3/builtins/functions.html#float)], [`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]) – CSS timing function or callable. Default `"ease-in-out"` — the
-    cinematic slow-in/slow-out. Pass `"linear"` for constant velocity.
+  * **easing** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`float`](https://docs.python.org/3/builtins/functions.html#float)], [`float`](https://docs.python.org/3/builtins/functions.html#float)], [`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`float`](https://docs.python.org/3/builtins/functions.html#float)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – CSS timing function or callable. `None` (default) means the
+    style’s own: `"ease-in-out"` (the cinematic slow-in/slow-out) for
+    push and drift, `"linear"` (one continuous route) for wander.
   * **output_aspect** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – aspect ratio the render should fill (`None` = match image).
   * **image_aspect** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – the source’s `width / height`. Pass it whenever
     `output_aspect` is set (see [`BurnsPath.push_in()`](#burns.path.BurnsPath.push_in)); without it
@@ -247,11 +269,19 @@ Two styles:
     zooms toward (a face, the open side of a landscape) instead of the
     index’s compass octant; `pan` is then ignored. Odd-in/even-out
     is unchanged. `None` (default) gives exactly the index-based
-    path. `"drift"` ignores it.
+    path. `"drift"` and `"wander"` ignore it.
+  * **seed** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `"wander"` only: the route’s seed, an integer in `[0, 2**32)`;
+    each `index` gets its own route from the same seed.
+  * **zoom_max** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – `"wander"` only: the largest magnification (>= 1.0).
+  * **points** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `"wander"` only: how many points of interest per image (>= 2).
+  * **focals** ([`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`Rect`](burns.rect.html.md#burns.rect.Rect)]) – `"wander"` only: normalised [`Rect`](burns.rect.html.md#burns.rect.Rect) regions
+    (faces, a subject) the route prefers: every second point lands
+    inside one, cycling through the list. Empty (default): none.
+* **Returns:**
+  two keyframes (Start and End) for push and drift;
+  `(points - 1) * WANDER_STEPS + 1` for wander.
 * **Return type:**
   [`BurnsPath`](#burns.path.BurnsPath)
-* **Returns:**
-  A [`BurnsPath`](#burns.path.BurnsPath) (two keyframes — Start and End).
 
 ### Examples
 
@@ -264,6 +294,11 @@ Rect(x=0.0, y=0.0, w=1.0, h=1.0)
 True
 >>> ken_burns_path(1, focus=(0.25, 0.4), zoom=2.0).evaluate(1.0).center
 (0.25, 0.4)
+>>> w = ken_burns_path(1, style="wander", seed=7)
+>>> w == ken_burns_path(1, style="wander", seed=7)
+True
+>>> w == ken_burns_path(1, style="wander", seed=8)
+False
 ```
 
 ### burns.path.window_aspect(output_aspect, image_aspect=None)

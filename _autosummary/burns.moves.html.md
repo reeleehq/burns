@@ -242,7 +242,7 @@ off the same table [`resolve_move()`](#burns.moves.resolve_move) dispatches on.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### burns.moves.resolve_move(move, , image, aspect, zoom=1.18, focus=None, seed=0, easing='ease-in-out', on_aspect_mismatch='raise', content_box=None, keep_inside_content_box=False)
+### burns.moves.resolve_move(move, `*`, image, aspect, zoom=1.18, focus=None, seed=0, easing='ease-in-out', on_aspect_mismatch='raise', content_box=None, keep_inside_content_box=False)
 
 Resolve an authored camera intent against `image` into a path.
 

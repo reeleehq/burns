@@ -98,7 +98,7 @@ image”, so both are `1.0`.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### burns.content.content_aware_path(img_w, img_h, , subject=None, faces=(), index=0, output_aspect=None, zoom=1.3, min_zoom=1.05, keep_pad=0.18, mode='auto', easing='ease-in-out')
+### burns.content.content_aware_path(img_w, img_h, `*`, subject=None, faces=(), index=0, output_aspect=None, zoom=1.3, min_zoom=1.05, keep_pad=0.18, mode='auto', easing='ease-in-out')
 
 A `BurnsPath` that keeps the subject/faces framed while zooming
 toward or away from them — the content-aware counterpart of
@@ -139,7 +139,7 @@ True
 True
 ```
 
-### burns.content.content_aware_path_for(image, , subject=None, faces=(), faces_detector=None, index=0, output_aspect=None, \*\*kwargs)
+### burns.content.content_aware_path_for(image, `*`, subject=None, faces=(), faces_detector=None, index=0, output_aspect=None, \*\*kwargs)
 
 Convenience: derive the subject (via [`salient_box()`](#burns.content.salient_box)) and faces (from
 `faces` or `faces_detector(image)`) straight from `image`, then call
@@ -172,7 +172,7 @@ True
 * **Return type:**
   [`BurnsPath`](burns.path.html.md#burns.path.BurnsPath)
 
-### burns.content.fit_zoom(img_w, img_h, , keep, output_aspect=None)
+### burns.content.fit_zoom(img_w, img_h, `*`, keep, output_aspect=None)
 
 The largest zoom at which `keep` still fits inside the window.
 
@@ -191,7 +191,7 @@ the subject framed rather than touching the edges.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### burns.content.keep_window(img_w, img_h, , center, zoom, output_aspect=None)
+### burns.content.keep_window(img_w, img_h, `*`, center, zoom, output_aspect=None)
 
 The window of `zoom`, at `output_aspect`, centred on `center`.
 
@@ -227,7 +227,7 @@ Grow `box` by `pad` of its own size on every side, clipped to the image.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### burns.content.salient_box(image, , downscale=320, threshold_pct=72.0, trim_pct=4.0, pad=0.05, min_size=0.35)
+### burns.content.salient_box(image, `*`, downscale=320, threshold_pct=72.0, trim_pct=4.0, pad=0.05, min_size=0.35)
 
 Estimate the salient (high-detail) region of `image` as a normalized box.
 

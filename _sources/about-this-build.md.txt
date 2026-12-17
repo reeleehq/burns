@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-10 18:04 UTC** from commit <a href="https://github.com/reeleehq/burns/commit/af18b3218409af473d60ee5d1aa78666661ff030"><code>af18b32</code></a> on branch <code>main</code>, for **burns 0.0.32** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-17 05:39 UTC** from commit <a href="https://github.com/reeleehq/burns/commit/72b5b782db4d93adefa244784b59bb85f433a3b3"><code>72b5b78</code></a> on branch <code>main</code>, for **burns 0.0.33** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/burns/commit/af18b3218409af473d60ee5d1aa78666661ff030"><code>af18b3218409af473d60ee5d1aa78666661ff030</code></a> |
+| Commit | <a href="https://github.com/reeleehq/burns/commit/72b5b782db4d93adefa244784b59bb85f433a3b3"><code>72b5b782db4d93adefa244784b59bb85f433a3b3</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,9 +26,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>reeleehq/burns</code> |
-| Run | <a href="https://github.com/reeleehq/burns/actions/runs/48610447935">48610447935</a> |
+| Run | <a href="https://github.com/reeleehq/burns/actions/runs/49985171725">49985171725</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>af18b3218409af473d60ee5d1aa78666661ff030</code> (in the history of the built commit) |
+| Event commit | <code>72b5b782db4d93adefa244784b59bb85f433a3b3</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +53,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/burns/0.0.32/">0.0.32</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/burns/0.0.33/">0.0.33</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/burns && cd burns
-git checkout af18b3218409af473d60ee5d1aa78666661ff030
+git checkout 72b5b782db4d93adefa244784b59bb85f433a3b3
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

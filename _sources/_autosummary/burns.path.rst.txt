@@ -8,6 +8,8 @@ burns.path
 
    .. autosummary::
    
+      WANDER_ZOOM_MAX
+      WANDER_STEPS
       ImageAspect
    
    .. rubric:: Functions

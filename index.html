@@ -253,11 +253,12 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="3"><span class="c1"># index seeds the focal direction; odd indices push in, even pull out.</span>
 </span><span data-line="4"><span class="n">ken_burns_video</span><span class="p">(</span><span class="s2">"photo.jpg"</span><span class="p">,</span> <span class="n">ken_burns_path</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">duration</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
 </span><span data-line="5">
-</span><span data-line="6"><span class="c1"># styles: "push" (zoom-led, the default) or "drift" (pure horizontal pan)</span>
-</span><span data-line="7"><span class="n">ken_burns_video</span><span class="p">(</span><span class="s2">"photo.jpg"</span><span class="p">,</span> <span class="n">ken_burns_path</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"drift"</span><span class="p">),</span> <span class="n">duration</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
-</span><span data-line="8">
-</span><span data-line="9"><span class="c1"># easing controls the velocity curve (default "ease-in-out"); "linear" is constant</span>
-</span><span data-line="10"><span class="n">ken_burns_video</span><span class="p">(</span><span class="s2">"photo.jpg"</span><span class="p">,</span> <span class="n">ken_burns_path</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">easing</span><span class="o">=</span><span class="s2">"linear"</span><span class="p">),</span> <span class="n">duration</span><span class="o">=</span><span class="mf">6.0</span><span class="p">)</span>
+</span><span data-line="6"><span class="c1"># styles: "push" (zoom-led, the default), "drift" (pure horizontal pan), or "wander"</span>
+</span><span data-line="7"><span class="c1"># (a seeded route around the image, for long backgrounds: seed=..., zoom_max=..., points=..., focals=[Rect...])</span>
+</span><span data-line="8"><span class="n">ken_burns_video</span><span class="p">(</span><span class="s2">"photo.jpg"</span><span class="p">,</span> <span class="n">ken_burns_path</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"drift"</span><span class="p">),</span> <span class="n">duration</span><span class="o">=</span><span class="mf">5.0</span><span class="p">)</span>
+</span><span data-line="9">
+</span><span data-line="10"><span class="c1"># easing controls the velocity curve (default "ease-in-out"); "linear" is constant</span>
+</span><span data-line="11"><span class="n">ken_burns_video</span><span class="p">(</span><span class="s2">"photo.jpg"</span><span class="p">,</span> <span class="n">ken_burns_path</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">easing</span><span class="o">=</span><span class="s2">"linear"</span><span class="p">),</span> <span class="n">duration</span><span class="o">=</span><span class="mf">6.0</span><span class="p">)</span>
 </span></pre></div>
 </div>
 </section>
@@ -386,8 +387,8 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BurnsPath</span></code></p></td>
 <td><p>The motion spec. <code class="docutils literal notranslate"><span class="pre">.evaluate(t)</span> <span class="pre">-&gt;</span> <span class="pre">Rect</span></code>, <code class="docutils literal notranslate"><span class="pre">.from_start_end</span></code>, <code class="docutils literal notranslate"><span class="pre">.push_in</span></code>, <code class="docutils literal notranslate"><span class="pre">.reversed</span></code>, <code class="docutils literal notranslate"><span class="pre">.to_dict</span></code> / <code class="docutils literal notranslate"><span class="pre">.from_dict</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ken_burns_path(index,</span> <span class="pre">*,</span> <span class="pre">style=&quot;push&quot;,</span> <span class="pre">zoom=1.18,</span> <span class="pre">pan=0.06,</span> <span class="pre">easing=&quot;ease-in-out&quot;,</span> <span class="pre">output_aspect=None,</span> <span class="pre">image_aspect=None)</span></code></p></td>
-<td><p>Deterministic per-index <code class="docutils literal notranslate"><span class="pre">BurnsPath</span></code> for a sequence.</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ken_burns_path(index,</span> <span class="pre">*,</span> <span class="pre">style=&quot;push&quot;,</span> <span class="pre">zoom=1.18,</span> <span class="pre">pan=0.06,</span> <span class="pre">easing=&quot;ease-in-out&quot;,</span> <span class="pre">output_aspect=None,</span> <span class="pre">image_aspect=None,</span> <span class="pre">seed=0,</span> <span class="pre">zoom_max=1.4,</span> <span class="pre">points=4,</span> <span class="pre">focals=())</span></code></p></td>
+<td><p>Deterministic per-index <code class="docutils literal notranslate"><span class="pre">BurnsPath</span></code> for a sequence; <code class="docutils literal notranslate"><span class="pre">style=&quot;wander&quot;</span></code> is seeded and identical in the TS package.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">salient_box(image,</span> <span class="pre">*,</span> <span class="pre">downscale=320,</span> <span class="pre">threshold_pct=72.0,</span> <span class="pre">trim_pct=4.0,</span> <span class="pre">pad=0.05,</span> <span class="pre">min_size=0.35)</span></code></p></td>
 <td><p>Estimate the busy/detailed region of an image as a normalized <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y,</span> <span class="pre">w,</span> <span class="pre">h)</span></code> box.</p></td>
@@ -428,7 +429,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-10 18:04 UTC from <a href="https://github.com/reeleehq/burns/commit/af18b3218409af473d60ee5d1aa78666661ff030">af18b32</a> (main) · burns 0.0.32 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-17 05:39 UTC from <a href="https://github.com/reeleehq/burns/commit/72b5b782db4d93adefa244784b59bb85f433a3b3">72b5b78</a> (main) · burns 0.0.33 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -463,7 +464,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=f2234cd1"></script>
+      <script src="_static/documentation_options.js?v=565bc8c8"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

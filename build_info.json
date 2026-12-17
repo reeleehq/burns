@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-10T18:04:44Z",
+  "built_at": "2026-12-17T05:39:47Z",
   "package": {
     "name": "burns",
-    "version": "0.0.32",
+    "version": "0.0.33",
     "display_name": "burns",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "af18b3218409af473d60ee5d1aa78666661ff030",
-    "short_commit": "af18b32",
+    "commit": "72b5b782db4d93adefa244784b59bb85f433a3b3",
+    "short_commit": "72b5b78",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/burns",
-    "commit_url": "https://github.com/reeleehq/burns/commit/af18b3218409af473d60ee5d1aa78666661ff030",
+    "commit_url": "https://github.com/reeleehq/burns/commit/72b5b782db4d93adefa244784b59bb85f433a3b3",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/burns",
-    "sha": "af18b3218409af473d60ee5d1aa78666661ff030",
+    "sha": "72b5b782db4d93adefa244784b59bb85f433a3b3",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48610447935",
-    "run_url": "https://github.com/reeleehq/burns/actions/runs/48610447935",
+    "run_id": "49985171725",
+    "run_url": "https://github.com/reeleehq/burns/actions/runs/49985171725",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,15 +56,15 @@
   },
   "site": {
     "modules_documented": 8,
-    "objects_documented": 87
+    "objects_documented": 89
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.32",
+    "latest": "0.0.33",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/burns && cd burns\ngit checkout af18b3218409af473d60ee5d1aa78666661ff030\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/burns && cd burns\ngit checkout 72b5b782db4d93adefa244784b59bb85f433a3b3\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

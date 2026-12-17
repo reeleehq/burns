@@ -78,7 +78,7 @@ Rect(x=0.0, y=0.3, w=0.4, h=0.4)
 * **Return type:**
   [`Rect`](#burns.rect.Rect)
 
-#### *classmethod* from_center_zoom(cx, cy, zoom=1.0, , aspect=1.0)
+#### *classmethod* from_center_zoom(cx, cy, zoom=1.0, `*`, aspect=1.0)
 
 Build a rect from a pan center, a zoom, and a window aspect ratio.
 

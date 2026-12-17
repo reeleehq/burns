@@ -22,7 +22,7 @@ instead of hand-authoring keyframes.
 |---------------------------------------------------------------------------------------------------|------------------------------------------------------------|
 | [`ken_burns_video`](#burns.render.ken_burns_video)(image[, path, duration, ...])    | Render one image into a pan/zoom video from a `BurnsPath`. |
 
-### burns.render.ken_burns_film(panels, , saveas, fps=30, audio_path=None, codec='libx264', audio_codec='aac', \*\*write_kwargs)
+### burns.render.ken_burns_film(panels, `*`, saveas, fps=30, audio_path=None, codec='libx264', audio_codec='aac', \*\*write_kwargs)
 
 Render an N-panel Ken Burns film in a single pass.
 
@@ -51,7 +51,7 @@ generation lazy via one global `make_frame(t)` closure.
 * **Returns:**
   The written mp4 [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path).
 
-### burns.render.ken_burns_video(image, path=BurnsPath(keyframes=((0.0, Rect(x=0.0, y=0.0, w=1.0, h=1.0)), (1.0, Rect(x=0.11538461538461542, y=0.11538461538461542, w=0.7692307692307692, h=0.7692307692307692))), easing='ease-in-out', interp='linear', output_aspect=None, version=1), , duration=2.0, fps=30, saveas=None, output_size=None, backend='pillow', codec='libx264', audio_codec='aac', \*\*write_kwargs)
+### burns.render.ken_burns_video(image, path=BurnsPath(keyframes=((0.0, Rect(x=0.0, y=0.0, w=1.0, h=1.0)), (1.0, Rect(x=0.11538461538461542, y=0.11538461538461542, w=0.7692307692307692, h=0.7692307692307692))), easing='ease-in-out', interp='linear', output_aspect=None, version=1), `*`, duration=2.0, fps=30, saveas=None, output_size=None, backend='pillow', codec='libx264', audio_codec='aac', \*\*write_kwargs)
 
 Render one image into a pan/zoom video from a `BurnsPath`.
 

@@ -145,7 +145,7 @@ True
 * **Return type:**
   [`BurnsPath`](burns.path.html.md#burns.path.BurnsPath)
 
-#### *classmethod* from_start_end(start, end, , easing='ease-in-out', output_aspect=None)
+#### *classmethod* from_start_end(start, end, `*`, easing='ease-in-out', output_aspect=None)
 
 The canonical two-rectangle Ken Burns case (Start frame -> End frame).
 
@@ -160,7 +160,7 @@ BurnsPath(keyframes=((0.0, Rect(...)), (1.0, Rect(...))), ...)
 * **Return type:**
   [`BurnsPath`](burns.path.html.md#burns.path.BurnsPath)
 
-#### *classmethod* push_in(zoom=1.3, , to=(0.5, 0.5), easing='ease-in-out', output_aspect=None, image_aspect=None)
+#### *classmethod* push_in(zoom=1.3, `*`, to=(0.5, 0.5), easing='ease-in-out', output_aspect=None, image_aspect=None)
 
 The 90%-case constructor: a slow push from the full image toward
 `to` at `zoom`.
@@ -285,7 +285,7 @@ Rect(x=0.0, y=0.3, w=0.4, h=0.4)
 * **Return type:**
   [`Rect`](burns.rect.html.md#burns.rect.Rect)
 
-#### *classmethod* from_center_zoom(cx, cy, zoom=1.0, , aspect=1.0)
+#### *classmethod* from_center_zoom(cx, cy, zoom=1.0, `*`, aspect=1.0)
 
 Build a rect from a pan center, a zoom, and a window aspect ratio.
 
@@ -404,7 +404,7 @@ True
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### burns.content_aware_path(img_w, img_h, , subject=None, faces=(), index=0, output_aspect=None, zoom=1.3, min_zoom=1.05, keep_pad=0.18, mode='auto', easing='ease-in-out')
+### burns.content_aware_path(img_w, img_h, `*`, subject=None, faces=(), index=0, output_aspect=None, zoom=1.3, min_zoom=1.05, keep_pad=0.18, mode='auto', easing='ease-in-out')
 
 A [`BurnsPath`](#burns.BurnsPath) that keeps the subject/faces framed while zooming
 toward or away from them — the content-aware counterpart of
@@ -445,7 +445,7 @@ True
 True
 ```
 
-### burns.content_aware_path_for(image, , subject=None, faces=(), faces_detector=None, index=0, output_aspect=None, \*\*kwargs)
+### burns.content_aware_path_for(image, `*`, subject=None, faces=(), faces_detector=None, index=0, output_aspect=None, \*\*kwargs)
 
 Convenience: derive the subject (via [`salient_box()`](#burns.salient_box)) and faces (from
 `faces` or `faces_detector(image)`) straight from `image`, then call
@@ -514,7 +514,7 @@ True
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
-### burns.ken_burns_film(panels, , saveas, fps=30, audio_path=None, codec='libx264', audio_codec='aac', \*\*write_kwargs)
+### burns.ken_burns_film(panels, `*`, saveas, fps=30, audio_path=None, codec='libx264', audio_codec='aac', \*\*write_kwargs)
 
 Render an N-panel Ken Burns film in a single pass.
 
@@ -543,7 +543,7 @@ generation lazy via one global `make_frame(t)` closure.
 * **Returns:**
   The written mp4 [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path).
 
-### burns.ken_burns_path(index, , style='push', zoom=1.18, pan=0.06, easing='ease-in-out', output_aspect=None, image_aspect=None, focus=None)
+### burns.ken_burns_path(index, `*`, style='push', zoom=1.18, pan=0.06, easing=None, output_aspect=None, image_aspect=None, focus=None, seed=0, zoom_max=1.4, points=4, focals=())
 
 A deterministic [`BurnsPath`](#burns.BurnsPath) for the `index`-th image of a sequence.
 
@@ -553,7 +553,7 @@ args always return an identical path. Duration is *not* part of the path — it
 is a render-time parameter (pass it to [`burns.ken_burns_video()`](#burns.ken_burns_video) /
 [`burns.ken_burns_film()`](#burns.ken_burns_film)).
 
-Two styles:
+Three styles:
 
 - `style="push"` (default) — the “cinematic push”: one slow zoom toward an
   off-center focal point. **Odd indices push in, even indices pull out**, so a
@@ -562,15 +562,24 @@ Two styles:
 - `style="drift"` — pure horizontal pan at a constant zoom, alternating
   direction per index (odd drifts right, even left). `zoom` is ignored;
   drift derives its own zoom from `pan` so the slide is visible.
+- `style="wander"` — a travelling path for long backgrounds: the window
+  visits `points` random points of interest, zooming anywhere in
+  `[1, zoom_max]`, along one smooth (Catmull-Rom) route with no stops and
+  no sudden turns. It is a pure function of `(seed, index, aspect, zoom_max,
+  points, focals)` — the TypeScript `kenBurnsPath` returns the same path
+  (held by the golden vectors), so a browser preview and a server render
+  draw the same motion. The window never leaves the image and keeps the
+  output aspect. `zoom`, `pan` and `focus` are ignored.
 
 * **Parameters:**
   * **index** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – the image’s 1-based position in the sequence.
-  * **style** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"push"` (default) or `"drift"`.
+  * **style** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"push"` (default), `"drift"` or `"wander"`.
   * **zoom** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – the zoomed-end magnification (> 1.0) for `"push"`.
   * **pan** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – focal-point offset (`"push"`) or total horizontal travel
     (`"drift"`), in `[0, 1]` image units.
-  * **easing** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`float`](https://docs.python.org/3/builtins/functions.html#float)], [`float`](https://docs.python.org/3/builtins/functions.html#float)], [`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]) – CSS timing function or callable. Default `"ease-in-out"` — the
-    cinematic slow-in/slow-out. Pass `"linear"` for constant velocity.
+  * **easing** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`float`](https://docs.python.org/3/builtins/functions.html#float)], [`float`](https://docs.python.org/3/builtins/functions.html#float)], [`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`float`](https://docs.python.org/3/builtins/functions.html#float)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – CSS timing function or callable. `None` (default) means the
+    style’s own: `"ease-in-out"` (the cinematic slow-in/slow-out) for
+    push and drift, `"linear"` (one continuous route) for wander.
   * **output_aspect** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – aspect ratio the render should fill (`None` = match image).
   * **image_aspect** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – the source’s `width / height`. Pass it whenever
     `output_aspect` is set (see [`BurnsPath.push_in()`](#burns.BurnsPath.push_in)); without it
@@ -579,11 +588,19 @@ Two styles:
     zooms toward (a face, the open side of a landscape) instead of the
     index’s compass octant; `pan` is then ignored. Odd-in/even-out
     is unchanged. `None` (default) gives exactly the index-based
-    path. `"drift"` ignores it.
+    path. `"drift"` and `"wander"` ignore it.
+  * **seed** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `"wander"` only: the route’s seed, an integer in `[0, 2**32)`;
+    each `index` gets its own route from the same seed.
+  * **zoom_max** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – `"wander"` only: the largest magnification (>= 1.0).
+  * **points** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `"wander"` only: how many points of interest per image (>= 2).
+  * **focals** ([`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`Rect`](burns.rect.html.md#burns.rect.Rect)]) – `"wander"` only: normalised [`Rect`](burns.rect.html.md#burns.rect.Rect) regions
+    (faces, a subject) the route prefers: every second point lands
+    inside one, cycling through the list. Empty (default): none.
+* **Returns:**
+  two keyframes (Start and End) for push and drift;
+  `(points - 1) * WANDER_STEPS + 1` for wander.
 * **Return type:**
   [`BurnsPath`](burns.path.html.md#burns.path.BurnsPath)
-* **Returns:**
-  A [`BurnsPath`](#burns.BurnsPath) (two keyframes — Start and End).
 
 ### Examples
 
@@ -596,9 +613,14 @@ Rect(x=0.0, y=0.0, w=1.0, h=1.0)
 True
 >>> ken_burns_path(1, focus=(0.25, 0.4), zoom=2.0).evaluate(1.0).center
 (0.25, 0.4)
+>>> w = ken_burns_path(1, style="wander", seed=7)
+>>> w == ken_burns_path(1, style="wander", seed=7)
+True
+>>> w == ken_burns_path(1, style="wander", seed=8)
+False
 ```
 
-### burns.ken_burns_video(image, path=BurnsPath(keyframes=((0.0, Rect(x=0.0, y=0.0, w=1.0, h=1.0)), (1.0, Rect(x=0.11538461538461542, y=0.11538461538461542, w=0.7692307692307692, h=0.7692307692307692))), easing='ease-in-out', interp='linear', output_aspect=None, version=1), , duration=2.0, fps=30, saveas=None, output_size=None, backend='pillow', codec='libx264', audio_codec='aac', \*\*write_kwargs)
+### burns.ken_burns_video(image, path=BurnsPath(keyframes=((0.0, Rect(x=0.0, y=0.0, w=1.0, h=1.0)), (1.0, Rect(x=0.11538461538461542, y=0.11538461538461542, w=0.7692307692307692, h=0.7692307692307692))), easing='ease-in-out', interp='linear', output_aspect=None, version=1), `*`, duration=2.0, fps=30, saveas=None, output_size=None, backend='pillow', codec='libx264', audio_codec='aac', \*\*write_kwargs)
 
 Render one image into a pan/zoom video from a [`BurnsPath`](#burns.BurnsPath).
 
@@ -686,7 +708,7 @@ Register a render backend under `name` (open-closed extension point).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### burns.resolve_move(move, , image, aspect, zoom=1.18, focus=None, seed=0, easing='ease-in-out', on_aspect_mismatch='raise', content_box=None, keep_inside_content_box=False)
+### burns.resolve_move(move, `*`, image, aspect, zoom=1.18, focus=None, seed=0, easing='ease-in-out', on_aspect_mismatch='raise', content_box=None, keep_inside_content_box=False)
 
 Resolve an authored camera intent against `image` into a path.
 
@@ -826,7 +848,7 @@ True
 True
 ```
 
-### burns.salient_box(image, , downscale=320, threshold_pct=72.0, trim_pct=4.0, pad=0.05, min_size=0.35)
+### burns.salient_box(image, `*`, downscale=320, threshold_pct=72.0, trim_pct=4.0, pad=0.05, min_size=0.35)
 
 Estimate the salient (high-detail) region of `image` as a normalized box.
 

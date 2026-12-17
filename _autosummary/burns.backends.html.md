@@ -95,7 +95,7 @@ True
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
-### burns.backends.pillow_backend(img_np, img_w, img_h, path, , duration, fps, output, out_w, out_h, codec, audio_codec, \*\*write_kwargs)
+### burns.backends.pillow_backend(img_np, img_w, img_h, path, `*`, duration, fps, output, out_w, out_h, codec, audio_codec, \*\*write_kwargs)
 
 Default backend: lazy moviepy `VideoClip` + per-frame Pillow resampling.
 
@@ -113,7 +113,7 @@ Register a render backend under `name` (open-closed extension point).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### burns.backends.write_clip(clip, output, , codec, audio_codec, \*\*write_kwargs)
+### burns.backends.write_clip(clip, output, `*`, codec, audio_codec, \*\*write_kwargs)
 
 `clip.write_videofile(output)` with burns’ encode defaults, then close it.
 
