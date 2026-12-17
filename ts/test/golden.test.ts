@@ -19,6 +19,7 @@ import { dirname, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { BurnsPath, kenBurnsPath, type BurnsPathDict } from '../src/path.js';
+import { Rect } from '../src/rect.js';
 import { sampleBox } from '../src/frame.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -143,7 +144,14 @@ describe('constructor vectors reproduce (burns#34)', () => {
               ...common,
             })
           : kenBurnsPath(a.index as number, {
-              style: a.style as 'push' | 'drift' | undefined,
+              style: a.style as 'push' | 'drift' | 'wander' | undefined,
+              easing: a.easing as string | undefined,
+              seed: a.seed as number | undefined,
+              zoomMax: a.zoom_max as number | undefined,
+              points: a.points as number | undefined,
+              focals: (a.focals as number[][] | undefined)?.map(
+                ([x, y, w, h]) => new Rect(x!, y!, w!, h!),
+              ),
               zoom: a.zoom as number | undefined,
               pan: a.pan as number | undefined,
               ...common,

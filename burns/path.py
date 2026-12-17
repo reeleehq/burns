@@ -48,7 +48,18 @@ Keyframe = tuple[float, Rect]
 
 SPEC_VERSION = 1
 
-_VALID_STYLES = ("push", "drift")
+_VALID_STYLES = ("push", "drift", "wander")
+
+#: Per-style default easing. ``wander`` is one continuous route, so it defaults to
+#: constant-speed ``"linear"`` (no ease-in/out stop at each end); the other
+#: styles keep the cinematic :data:`~burns.easing.DFLT_EASING`.
+_STYLE_EASING = {"wander": "linear"}
+
+#: ``style="wander"`` defaults (a keyword of :func:`ken_burns_path` each).
+WANDER_ZOOM_MAX = 1.4
+WANDER_POINTS = 4
+#: Keyframes per leg between two points of interest: the smoothness of the route.
+WANDER_STEPS = 8
 
 
 #: A source's shape: its ``width / height``, or its ``(width, height)`` size.
@@ -358,10 +369,14 @@ def ken_burns_path(
     style: str = "push",
     zoom: float = 1.18,
     pan: float = 0.06,
-    easing: EasingLike = DFLT_EASING,
+    easing: Union[EasingLike, None] = None,
     output_aspect: Union[float, None] = None,
     image_aspect: Union[ImageAspect, None] = None,
     focus: Union[tuple[float, float], None] = None,
+    seed: int = 0,
+    zoom_max: float = WANDER_ZOOM_MAX,
+    points: int = WANDER_POINTS,
+    focals: Sequence[Rect] = (),
 ) -> BurnsPath:
     """A deterministic :class:`BurnsPath` for the ``index``-th image of a sequence.
 
@@ -371,7 +386,7 @@ def ken_burns_path(
     is a render-time parameter (pass it to :func:`burns.ken_burns_video` /
     :func:`burns.ken_burns_film`).
 
-    Two styles:
+    Three styles:
 
     - ``style="push"`` (default) — the "cinematic push": one slow zoom toward an
       off-center focal point. **Odd indices push in, even indices pull out**, so a
@@ -380,6 +395,14 @@ def ken_burns_path(
     - ``style="drift"`` — pure horizontal pan at a constant zoom, alternating
       direction per index (odd drifts right, even left). ``zoom`` is ignored;
       drift derives its own zoom from ``pan`` so the slide is visible.
+    - ``style="wander"`` — a travelling path for long backgrounds: the window
+      visits ``points`` random points of interest, zooming anywhere in
+      ``[1, zoom_max]``, along one smooth (Catmull-Rom) route with no stops and
+      no sudden turns. It is a pure function of ``(seed, index, aspect, zoom_max,
+      points, focals)`` — the TypeScript ``kenBurnsPath`` returns the same path
+      (held by the golden vectors), so a browser preview and a server render
+      draw the same motion. The window never leaves the image and keeps the
+      output aspect. ``zoom``, ``pan`` and ``focus`` are ignored.
 
     Args:
         index: the image's 1-based position in the sequence.
@@ -397,7 +420,14 @@ def ken_burns_path(
             zooms toward (a face, the open side of a landscape) instead of the
             index's compass octant; ``pan`` is then ignored. Odd-in/even-out
             is unchanged. ``None`` (default) gives exactly the index-based
-            path. ``"drift"`` ignores it.
+            path. ``"drift"`` and ``"wander"`` ignore it.
+        seed: ``"wander"`` only: the route's seed (a non-negative integer);
+            each ``index`` gets its own route from the same seed.
+        zoom_max: ``"wander"`` only: the largest magnification (>= 1.0).
+        points: ``"wander"`` only: how many points of interest per image (>= 2).
+        focals: ``"wander"`` only: normalised :class:`~burns.rect.Rect` regions
+            (faces, a subject) the route prefers: every second point lands
+            inside one, cycling through the list. Empty (default): none.
 
     Returns:
         A :class:`BurnsPath` (two keyframes — Start and End).
@@ -411,6 +441,11 @@ def ken_burns_path(
         True
         >>> ken_burns_path(1, focus=(0.25, 0.4), zoom=2.0).evaluate(1.0).center
         (0.25, 0.4)
+        >>> w = ken_burns_path(1, style="wander", seed=7)
+        >>> w == ken_burns_path(1, style="wander", seed=7)
+        True
+        >>> w == ken_burns_path(1, style="wander", seed=8)
+        False
     """
     if style not in _VALID_STYLES:
         raise ValueError(
@@ -418,6 +453,20 @@ def ken_burns_path(
         )
     if focus is not None and not all(0.0 <= v <= 1.0 for v in focus):
         raise ValueError(f"ken_burns_path: focus must be within [0, 1], got {focus!r}")
+    if style == "wander":
+        return BurnsPath(
+            keyframes=_wander_keyframes(
+                index,
+                seed=seed,
+                zoom_max=zoom_max,
+                points=points,
+                aspect=window_aspect(output_aspect, image_aspect),
+                focals=focals,
+            ),
+            easing=_STYLE_EASING["wander"] if easing is None else easing,
+            output_aspect=output_aspect,
+        )
+    easing = DFLT_EASING if easing is None else easing
     start, end = _endpoints_for_style(
         style,
         index,
@@ -429,6 +478,111 @@ def ken_burns_path(
     return BurnsPath.from_start_end(
         start, end, easing=easing, output_aspect=output_aspect
     )
+
+
+_U32 = 0xFFFFFFFF
+
+
+def _imul(a: int, b: int) -> int:
+    """32-bit integer product, as JavaScript's ``Math.imul`` (unsigned here)."""
+    return (a * b) & _U32
+
+
+def _mulberry32(state: int) -> Callable[[], float]:
+    """A 32-bit PRNG (mulberry32) returning floats in ``[0, 1)``.
+
+    Chosen over :mod:`random` because it is a dozen integer operations that
+    JavaScript reproduces exactly (``Math.imul``), so a seed means the same
+    route in both languages.
+
+    Examples:
+        >>> r = _mulberry32(1)
+        >>> [round(r(), 6) for _ in range(2)]
+        [0.627074, 0.002736]
+    """
+    a = state & _U32
+
+    def draw() -> float:
+        nonlocal a
+        a = (a + 0x6D2B79F5) & _U32
+        t = _imul(a ^ (a >> 15), 1 | a)
+        t = ((t + _imul(t ^ (t >> 7), 61 | t)) & _U32) ^ t
+        return ((t ^ (t >> 14)) & _U32) / 4294967296.0
+
+    return draw
+
+
+def _catmull_rom(p0: float, p1: float, p2: float, p3: float, u: float) -> float:
+    """Uniform Catmull-Rom between ``p1`` and ``p2`` at ``u in [0, 1]``.
+
+    The operation order is fixed: the TypeScript twin repeats it verbatim so
+    the two agree to the last bit.
+
+    Examples:
+        >>> _catmull_rom(0.0, 1.0, 2.0, 3.0, 0.5)  # a straight line stays straight
+        1.5
+    """
+    return 0.5 * (
+        (2.0 * p1)
+        + (-p0 + p2) * u
+        + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * u * u
+        + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * u * u * u
+    )
+
+
+def _wander_keyframes(
+    index: int,
+    *,
+    seed: int,
+    zoom_max: float,
+    points: int,
+    aspect: float,
+    focals: Sequence[Rect],
+) -> tuple[Keyframe, ...]:
+    """Keyframes of one smooth random route (see ``ken_burns_path(style="wander")``)."""
+    if not zoom_max >= 1.0:
+        raise ValueError(f"ken_burns_path: zoom_max must be >= 1, got {zoom_max!r}")
+    if points < 2:
+        raise ValueError(f"ken_burns_path: points must be >= 2, got {points!r}")
+    if int(seed) != seed or seed < 0:
+        raise ValueError(f"ken_burns_path: seed must be an integer >= 0, got {seed!r}")
+    draw = _mulberry32(int(seed) + _imul(index & _U32, 0x9E3779B1))
+    stops: list[tuple[float, float, float]] = []  # (cx, cy, zoom)
+    for k in range(points):
+        ux, uy, uz = draw(), draw(), draw()  # always three draws: stable stream
+        zoom = 1.0 + (zoom_max - 1.0) * uz
+        win = Rect.from_center_zoom(0.5, 0.5, zoom, aspect=aspect)
+        if focals and k % 2 == 1:
+            f = focals[(k // 2) % len(focals)]
+            cx, cy = f.x + f.w * ux, f.y + f.h * uy
+        else:
+            cx = _span(win.w, ux)
+            cy = _span(win.h, uy)
+        stops.append((cx, cy, zoom))
+    ends = [
+        stops[0],
+        *stops,
+        stops[-1],
+    ]  # duplicate the ends: the route starts/ends at a stop
+    n = (points - 1) * WANDER_STEPS + 1
+    frames: list[Keyframe] = []
+    for i in range(n):
+        leg, step = divmod(i, WANDER_STEPS)
+        if leg >= points - 1:
+            leg, u = points - 2, 1.0
+        else:
+            u = step / WANDER_STEPS
+        a, b, c, d = ends[leg : leg + 4]
+        cx, cy, zoom = (_catmull_rom(a[j], b[j], c[j], d[j], u) for j in range(3))
+        zoom = min(max(zoom, 1.0), zoom_max)  # the spline may overshoot
+        frames.append((i / (n - 1), Rect.from_center_zoom(cx, cy, zoom, aspect=aspect)))
+    return tuple(frames)
+
+
+def _span(size: float, u: float) -> float:
+    """A centre drawn uniformly so a window of ``size`` fits the unit interval."""
+    lo, hi = size / 2.0, 1.0 - size / 2.0
+    return lo + u * (hi - lo) if hi >= lo else 0.5
 
 
 def _endpoints_for_style(

@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from burns import BurnsPath
+from burns import BurnsPath, Rect
 from burns._frame import sample_box
 
 FIXTURE_PATH = Path(__file__).parent / "golden" / "vectors.json"
@@ -131,6 +131,8 @@ def test_constructor_vectors_reproduce(fixture):
         args = {
             k: tuple(v) if isinstance(v, list) else v for k, v in vec["args"].items()
         }
+        if "focals" in args:
+            args["focals"] = [Rect(*f) for f in args["focals"]]
         if vec["fn"] == "push_in":
             path = BurnsPath.push_in(**args)
         else:
