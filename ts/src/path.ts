@@ -29,7 +29,13 @@ export type Keyframe = readonly [number, Rect];
 
 export const SPEC_VERSION = 1;
 
-const VALID_STYLES = ['push', 'drift'] as const;
+/** `style="wander"` defaults (a keyword of {@link kenBurnsPath} each). */
+export const WANDER_ZOOM_MAX = 1.4;
+export const WANDER_POINTS = 4;
+/** Keyframes per leg between two points of interest: the smoothness of the route. */
+export const WANDER_STEPS = 8;
+
+const VALID_STYLES = ['push', 'drift', 'wander'] as const;
 export type Style = (typeof VALID_STYLES)[number];
 
 /** The JSON wire shape (mirrors Python `BurnsPath.to_dict`). */
@@ -289,6 +295,15 @@ export class BurnsPath {
  * zoom, alternating direction per index (`zoom` ignored). Per-index
  * deterministic: identical args always return an identical path. Pass
  * `imageAspect` (the source's width/height) whenever `outputAspect` is set.
+ *
+ * `style="wander"`: a travelling path for long backgrounds. The window visits
+ * `points` random points of interest, zooming anywhere in `[1, zoomMax]`, along
+ * one smooth (Catmull-Rom) route with no stops and no sudden turns; `easing`
+ * defaults to `"linear"` for it. A pure function of
+ * `(seed, index, aspect, zoomMax, points, focals)`, identical to Python's
+ * `ken_burns_path` (held by the golden vectors). `zoom` and `pan` are ignored.
+ * `focals` (normalised rects: faces, a subject) are preferred: every second
+ * point lands inside one, cycling through the list.
  */
 export function kenBurnsPath(
   index: number,
@@ -296,9 +311,13 @@ export function kenBurnsPath(
     style = 'push',
     zoom = 1.18,
     pan = 0.06,
-    easing = DFLT_EASING,
+    easing,
     outputAspect = null,
     imageAspect = null,
+    seed = 0,
+    zoomMax = WANDER_ZOOM_MAX,
+    points = WANDER_POINTS,
+    focals = [],
   }: {
     style?: Style;
     zoom?: number;
@@ -306,6 +325,10 @@ export function kenBurnsPath(
     easing?: EasingLike;
     outputAspect?: number | null;
     imageAspect?: ImageAspect | null;
+    seed?: number;
+    zoomMax?: number;
+    points?: number;
+    focals?: readonly Rect[];
   } = {},
 ): BurnsPath {
   if (!VALID_STYLES.includes(style)) {
@@ -313,12 +336,96 @@ export function kenBurnsPath(
       `kenBurnsPath: style must be one of ${JSON.stringify(VALID_STYLES)}, got ${JSON.stringify(style)}`,
     );
   }
-  const [start, end] = endpointsForStyle(style, index, {
-    zoom,
-    pan,
-    aspect: windowAspect(outputAspect, imageAspect),
-  });
-  return BurnsPath.fromStartEnd(start, end, { easing, outputAspect });
+  const aspect = windowAspect(outputAspect, imageAspect);
+  if (style === 'wander') {
+    return new BurnsPath(
+      wanderKeyframes(index, { seed, zoomMax, points, aspect, focals }),
+      { easing: easing ?? 'linear', outputAspect },
+    );
+  }
+  const [start, end] = endpointsForStyle(style, index, { zoom, pan, aspect });
+  return BurnsPath.fromStartEnd(start, end, { easing: easing ?? DFLT_EASING, outputAspect });
+}
+
+/** mulberry32: a 32-bit PRNG returning floats in `[0, 1)`; Python's `_mulberry32`. */
+function mulberry32(state: number): () => number {
+  let a = state >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Uniform Catmull-Rom between `p1` and `p2`; the operation order mirrors Python's `_catmull_rom`. */
+function catmullRom(p0: number, p1: number, p2: number, p3: number, u: number): number {
+  return (
+    0.5 *
+    (2 * p1 +
+      (-p0 + p2) * u +
+      (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u +
+      (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u)
+  );
+}
+
+/** A centre drawn uniformly so a window of `size` fits the unit interval. */
+function span(size: number, u: number): number {
+  const lo = size / 2;
+  const hi = 1 - size / 2;
+  return hi >= lo ? lo + u * (hi - lo) : 0.5;
+}
+
+function wanderKeyframes(
+  index: number,
+  o: { seed: number; zoomMax: number; points: number; aspect: number; focals: readonly Rect[] },
+): Keyframe[] {
+  const { seed, zoomMax, points, aspect, focals } = o;
+  if (!(zoomMax >= 1)) throw new Error(`kenBurnsPath: zoomMax must be >= 1, got ${zoomMax}`);
+  if (!Number.isInteger(points) || points < 2) {
+    throw new Error(`kenBurnsPath: points must be an integer >= 2, got ${points}`);
+  }
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
+    throw new Error(`kenBurnsPath: seed must be an integer in [0, 2**32), got ${seed}`);
+  }
+  if (!Number.isInteger(index)) {
+    throw new Error(`kenBurnsPath: index must be an integer, got ${index}`);
+  }
+  const draw = mulberry32(seed + Math.imul(index, 0x9e3779b1));
+  const stops: [number, number, number][] = []; // [cx, cy, zoom]
+  for (let k = 0; k < points; k++) {
+    const ux = draw();
+    const uy = draw();
+    const uz = draw(); // always three draws: stable stream
+    const zoom = 1 + (zoomMax - 1) * uz;
+    const win = Rect.fromCenterZoom(0.5, 0.5, zoom, { aspect });
+    if (focals.length > 0 && k % 2 === 1) {
+      const f = focals[Math.floor(k / 2) % focals.length]!;
+      stops.push([f.x + f.w * ux, f.y + f.h * uy, zoom]);
+    } else {
+      stops.push([span(win.w, ux), span(win.h, uy), zoom]);
+    }
+  }
+  const ends = [stops[0]!, ...stops, stops[stops.length - 1]!];
+  const n = (points - 1) * WANDER_STEPS + 1;
+  const frames: Keyframe[] = [];
+  for (let i = 0; i < n; i++) {
+    let leg = Math.floor(i / WANDER_STEPS);
+    let u = (i % WANDER_STEPS) / WANDER_STEPS;
+    if (leg >= points - 1) {
+      leg = points - 2;
+      u = 1;
+    }
+    const [a, b, c, d] = [ends[leg]!, ends[leg + 1]!, ends[leg + 2]!, ends[leg + 3]!];
+    const [cx, cy, z] = [0, 1, 2].map((j) => catmullRom(a[j]!, b[j]!, c[j]!, d[j]!, u)) as [
+      number,
+      number,
+      number,
+    ];
+    const zoom = Math.min(Math.max(z, 1), zoomMax); // the spline may overshoot
+    frames.push([i / (n - 1), Rect.fromCenterZoom(cx, cy, zoom, { aspect })]);
+  }
+  return frames;
 }
 
 function endpointsForStyle(

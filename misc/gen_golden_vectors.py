@@ -172,12 +172,88 @@ CONSTRUCTOR_CALLS: tuple[tuple[str, str, dict[str, Any]], ...] = (
             index=1, style="drift", pan=0.3, output_aspect=9 / 16, image_aspect=16 / 9
         ),
     ),
+    # wander (burns#52): seeded, so the TS port must draw the same route.
+    (
+        "kbp_wander_seed0_16x9_on_4x3",
+        "ken_burns_path",
+        dict(index=1, style="wander", output_aspect=16 / 9, image_aspect=4 / 3),
+    ),
+    (
+        "kbp_wander_seed7_idx2_16x9_on_16x9",
+        "ken_burns_path",
+        dict(
+            index=2,
+            style="wander",
+            seed=7,
+            zoom_max=1.6,
+            points=5,
+            output_aspect=16 / 9,
+            image_aspect=16 / 9,
+        ),
+    ),
+    (
+        "kbp_wander_seed123456789_9x16_on_16x9",
+        "ken_burns_path",
+        dict(
+            index=3,
+            style="wander",
+            seed=123456789,
+            easing="ease-in-out",
+            output_aspect=9 / 16,
+            image_aspect=16 / 9,
+        ),
+    ),
+    # Seed and index extremes, where the two languages' integer types differ.
+    (
+        "kbp_wander_seed_max_idx0",
+        "ken_burns_path",
+        dict(
+            index=0,
+            style="wander",
+            seed=4294967295,
+            output_aspect=16 / 9,
+            image_aspect=4 / 3,
+        ),
+    ),
+    (
+        "kbp_wander_negative_index",
+        "ken_burns_path",
+        dict(
+            index=-3, style="wander", seed=5, output_aspect=16 / 9, image_aspect=4 / 3
+        ),
+    ),
+    (
+        "kbp_wander_large_index",
+        "ken_burns_path",
+        dict(
+            index=3000000000,
+            style="wander",
+            seed=5,
+            output_aspect=1.0,
+            image_aspect=1.0,
+        ),
+    ),
+    (
+        "kbp_wander_focals_square_on_4x3",
+        "ken_burns_path",
+        dict(
+            index=1,
+            style="wander",
+            seed=42,
+            points=4,
+            focals=[[0.1, 0.2, 0.2, 0.3], [0.6, 0.5, 0.3, 0.3]],
+            output_aspect=1.0,
+            image_aspect=4 / 3,
+        ),
+    ),
 )
 
 
 def build_constructor_path(fn: str, args: dict[str, Any]) -> BurnsPath:
     """Call the named constructor with ``args`` (`tests/test_golden.py` keeps its own copy, as an independent check)."""
     args = dict(args)
+    if "focals" in args:  # [[x, y, w, h], ...] on the wire, Rects in the call
+        args["focals"] = [Rect(*f) for f in args["focals"]]
     if fn == "push_in":
         return BurnsPath.push_in(**args)
     return ken_burns_path(args.pop("index"), **args)
@@ -191,7 +267,7 @@ def _constructor_vectors() -> list[dict[str, Any]]:
             "fn": fn,
             "args": {
                 k: list(v) if isinstance(v, tuple) else v for k, v in args.items()
-            },
+            },  # the pinned args, as written (focals stay [[x, y, w, h]])
             "path": build_constructor_path(fn, args).to_dict(),
         }
         for name, fn, args in CONSTRUCTOR_CALLS

@@ -79,6 +79,12 @@ NOT part of the path** (it's a render-time arg).
 - `style="push"` (default): zoom-led toward an off-center focal point.
 - `style="drift"`: pure horizontal pan, alternating direction per index (`zoom`
   ignored — drift derives its own from `pan`).
+- `style="wander"`: a seeded travelling route for long backgrounds — the window
+  visits `points` (4) random points of interest, zoom varying in `[1, zoom_max]`
+  (1.4), one smooth Catmull-Rom path, linear easing by default, always inside
+  the image. `seed` + `index` fix the route; the TS `kenBurnsPath` draws the
+  same one (golden vectors). `focals=[Rect, ...]` biases every second point
+  into those regions.
 
 ## Content-aware paths — when the motion must respect the picture
 
