@@ -203,6 +203,36 @@ CONSTRUCTOR_CALLS: tuple[tuple[str, str, dict[str, Any]], ...] = (
             image_aspect=16 / 9,
         ),
     ),
+    # Seed and index extremes, where the two languages' integer types differ.
+    (
+        "kbp_wander_seed_max_idx0",
+        "ken_burns_path",
+        dict(
+            index=0,
+            style="wander",
+            seed=4294967295,
+            output_aspect=16 / 9,
+            image_aspect=4 / 3,
+        ),
+    ),
+    (
+        "kbp_wander_negative_index",
+        "ken_burns_path",
+        dict(
+            index=-3, style="wander", seed=5, output_aspect=16 / 9, image_aspect=4 / 3
+        ),
+    ),
+    (
+        "kbp_wander_large_index",
+        "ken_burns_path",
+        dict(
+            index=3000000000,
+            style="wander",
+            seed=5,
+            output_aspect=1.0,
+            image_aspect=1.0,
+        ),
+    ),
     (
         "kbp_wander_focals_square_on_4x3",
         "ken_burns_path",

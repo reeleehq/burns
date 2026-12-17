@@ -406,12 +406,13 @@ def ken_burns_path(
 
     Args:
         index: the image's 1-based position in the sequence.
-        style: ``"push"`` (default) or ``"drift"``.
+        style: ``"push"`` (default), ``"drift"`` or ``"wander"``.
         zoom: the zoomed-end magnification (> 1.0) for ``"push"``.
         pan: focal-point offset (``"push"``) or total horizontal travel
             (``"drift"``), in ``[0, 1]`` image units.
-        easing: CSS timing function or callable. Default ``"ease-in-out"`` — the
-            cinematic slow-in/slow-out. Pass ``"linear"`` for constant velocity.
+        easing: CSS timing function or callable. ``None`` (default) means the
+            style's own: ``"ease-in-out"`` (the cinematic slow-in/slow-out) for
+            push and drift, ``"linear"`` (one continuous route) for wander.
         output_aspect: aspect ratio the render should fill (``None`` = match image).
         image_aspect: the source's ``width / height``. Pass it whenever
             ``output_aspect`` is set (see :meth:`BurnsPath.push_in`); without it
@@ -421,7 +422,7 @@ def ken_burns_path(
             index's compass octant; ``pan`` is then ignored. Odd-in/even-out
             is unchanged. ``None`` (default) gives exactly the index-based
             path. ``"drift"`` and ``"wander"`` ignore it.
-        seed: ``"wander"`` only: the route's seed (a non-negative integer);
+        seed: ``"wander"`` only: the route's seed, an integer in ``[0, 2**32)``;
             each ``index`` gets its own route from the same seed.
         zoom_max: ``"wander"`` only: the largest magnification (>= 1.0).
         points: ``"wander"`` only: how many points of interest per image (>= 2).
@@ -430,7 +431,8 @@ def ken_burns_path(
             inside one, cycling through the list. Empty (default): none.
 
     Returns:
-        A :class:`BurnsPath` (two keyframes — Start and End).
+        A :class:`BurnsPath`: two keyframes (Start and End) for push and drift;
+        ``(points - 1) * WANDER_STEPS + 1`` for wander.
 
     Examples:
         >>> ken_burns_path(1).evaluate(0.0)  # odd: push in, starts full
@@ -542,11 +544,17 @@ def _wander_keyframes(
     """Keyframes of one smooth random route (see ``ken_burns_path(style="wander")``)."""
     if not zoom_max >= 1.0:
         raise ValueError(f"ken_burns_path: zoom_max must be >= 1, got {zoom_max!r}")
-    if points < 2:
-        raise ValueError(f"ken_burns_path: points must be >= 2, got {points!r}")
-    if int(seed) != seed or seed < 0:
-        raise ValueError(f"ken_burns_path: seed must be an integer >= 0, got {seed!r}")
-    draw = _mulberry32(int(seed) + _imul(index & _U32, 0x9E3779B1))
+    if int(points) != points or points < 2:
+        raise ValueError(
+            f"ken_burns_path: points must be an integer >= 2, got {points!r}"
+        )
+    if int(seed) != seed or not 0 <= seed <= _U32:
+        raise ValueError(
+            f"ken_burns_path: seed must be an integer in [0, 2**32), got {seed!r}"
+        )
+    if int(index) != index:
+        raise ValueError(f"ken_burns_path: index must be an integer, got {index!r}")
+    draw = _mulberry32(int(seed) + _imul(int(index) & _U32, 0x9E3779B1))
     stops: list[tuple[float, float, float]] = []  # (cx, cy, zoom)
     for k in range(points):
         ux, uy, uz = draw(), draw(), draw()  # always three draws: stable stream

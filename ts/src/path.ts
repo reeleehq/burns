@@ -29,16 +29,16 @@ export type Keyframe = readonly [number, Rect];
 
 export const SPEC_VERSION = 1;
 
-const VALID_STYLES = ['push', 'drift', 'wander'] as const;
-export type Style = (typeof VALID_STYLES)[number];
-
-/** The JSON wire shape (mirrors Python `BurnsPath.to_dict`). */
 /** `style="wander"` defaults (a keyword of {@link kenBurnsPath} each). */
 export const WANDER_ZOOM_MAX = 1.4;
 export const WANDER_POINTS = 4;
 /** Keyframes per leg between two points of interest: the smoothness of the route. */
 export const WANDER_STEPS = 8;
 
+const VALID_STYLES = ['push', 'drift', 'wander'] as const;
+export type Style = (typeof VALID_STYLES)[number];
+
+/** The JSON wire shape (mirrors Python `BurnsPath.to_dict`). */
 export interface BurnsPathDict {
   version: number;
   keyframes: { t: number; rect: { x: number; y: number; w: number; h: number } }[];
@@ -382,9 +382,14 @@ function wanderKeyframes(
 ): Keyframe[] {
   const { seed, zoomMax, points, aspect, focals } = o;
   if (!(zoomMax >= 1)) throw new Error(`kenBurnsPath: zoomMax must be >= 1, got ${zoomMax}`);
-  if (!(points >= 2)) throw new Error(`kenBurnsPath: points must be >= 2, got ${points}`);
-  if (!Number.isInteger(seed) || seed < 0) {
-    throw new Error(`kenBurnsPath: seed must be an integer >= 0, got ${seed}`);
+  if (!Number.isInteger(points) || points < 2) {
+    throw new Error(`kenBurnsPath: points must be an integer >= 2, got ${points}`);
+  }
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
+    throw new Error(`kenBurnsPath: seed must be an integer in [0, 2**32), got ${seed}`);
+  }
+  if (!Number.isInteger(index)) {
+    throw new Error(`kenBurnsPath: index must be an integer, got ${index}`);
   }
   const draw = mulberry32(seed + Math.imul(index, 0x9e3779b1));
   const stops: [number, number, number][] = []; // [cx, cy, zoom]

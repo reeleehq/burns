@@ -64,7 +64,7 @@ def test_focals_are_visited():
 
 
 @pytest.mark.parametrize(
-    "kw", [dict(zoom_max=0.9), dict(points=1), dict(seed=-1), dict(seed=1.5)]
+    "kw", [dict(zoom_max=0.9), dict(points=1), dict(seed=-1), dict(seed=1.5), dict(seed=2**32), dict(points=3.5)]
 )
 def test_bad_arguments_raise(kw):
     with pytest.raises(ValueError):
