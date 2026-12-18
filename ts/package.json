@@ -1,6 +1,6 @@
 {
   "name": "kenburnz",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "TypeScript port of the burns BurnsPath motion spec — pure evaluate(t) + cover-crop geometry, WebCodecs export, and CSS preview. Conforms to the cross-language golden vectors.",
   "type": "module",
   "license": "MIT",
