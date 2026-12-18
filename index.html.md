@@ -33,7 +33,7 @@ ken_burns_video(
 |-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
 | ![push](https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_push.gif) | ![drift](https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_drift.gif) |
 
-The full script that generated this still and these GIFs is [`misc/generate_demo.py`]().
+The full script that generated this still and these GIFs is [`misc/generate_demo.py`](misc/generate_demo.py).
 
 ## Quickstart
 
@@ -225,7 +225,7 @@ ken_burns_film(panels, saveas="film.mp4", fps=30, audio_path="narration.mp3")
 
 ## Interop: one spec, many renderers
 
-A `BurnsPath` serializes to a small versioned JSON document via `path.to_dict()` (and back via `BurnsPath.from_dict(...)`). That is the wire format, and it is already shared across two languages: [`kenburnz`](https://www.npmjs.com/package/kenburnz) is a TypeScript port of the same `evaluate(t)` math, living in this repo’s [`ts/`]() directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs `.webm` exporter, and `mountPathEntry` — a headless component for *authoring* a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.
+A `BurnsPath` serializes to a small versioned JSON document via `path.to_dict()` (and back via `BurnsPath.from_dict(...)`). That is the wire format, and it is already shared across two languages: [`kenburnz`](https://www.npmjs.com/package/kenburnz) is a TypeScript port of the same `evaluate(t)` math, living in this repo’s [`ts/`](ts) directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs `.webm` exporter, and `mountPathEntry` — a headless component for *authoring* a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.
 
 ## API
 

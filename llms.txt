@@ -15,7 +15,7 @@
 - [burns.rect](_autosummary/burns.rect.html.md): The Ken Burns viewport rectangle — the render-agnostic geometric atom.
 - [burns.render](_autosummary/burns.render.html.md): Ken Burns renderers — turn still images into pan/zoom video.
 - [For AI agents](ai-agents.html.md): burns ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-17 05:39 UTC from commit 72b5b78 on branch main, for burns 0...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-18 17:58 UTC from commit 877fabe on branch main, for burns 0...
 
 ## Optional
 

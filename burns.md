@@ -1,4 +1,4 @@
-> built 2026-12-17 05:39 UTC from 72b5b78 (main) · burns 0.0.33. Details: build_info.json
+> built 2026-12-18 17:58 UTC from 877fabe (main) · burns 0.0.34. Details: build_info.json
 
 # index.html.md
 
@@ -37,7 +37,7 @@ ken_burns_video(
 |-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
 | ![push](https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_push.gif) | ![drift](https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_drift.gif) |
 
-The full script that generated this still and these GIFs is [`misc/generate_demo.py`]().
+The full script that generated this still and these GIFs is [`misc/generate_demo.py`](misc/generate_demo.py).
 
 ## Quickstart
 
@@ -229,7 +229,7 @@ ken_burns_film(panels, saveas="film.mp4", fps=30, audio_path="narration.mp3")
 
 ## Interop: one spec, many renderers
 
-A `BurnsPath` serializes to a small versioned JSON document via `path.to_dict()` (and back via `BurnsPath.from_dict(...)`). That is the wire format, and it is already shared across two languages: [`kenburnz`](https://www.npmjs.com/package/kenburnz) is a TypeScript port of the same `evaluate(t)` math, living in this repo’s [`ts/`]() directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs `.webm` exporter, and `mountPathEntry` — a headless component for *authoring* a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.
+A `BurnsPath` serializes to a small versioned JSON document via `path.to_dict()` (and back via `BurnsPath.from_dict(...)`). That is the wire format, and it is already shared across two languages: [`kenburnz`](https://www.npmjs.com/package/kenburnz) is a TypeScript port of the same `evaluate(t)` math, living in this repo’s [`ts/`](ts) directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs `.webm` exporter, and `mountPathEntry` — a headless component for *authoring* a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.
 
 ## API
 
@@ -2626,16 +2626,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-17 05:39 UTC** from commit 72b5b78 on branch main, for **burns 0.0.33** (from pyproject.toml).
+This documentation was built on **2026-12-18 17:58 UTC** from commit 877fabe on branch main, for **burns 0.0.34** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.34) is behind the latest release on PyPI (0.0.35): `pip install burns` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 72b5b782db4d93adefa244784b59bb85f433a3b3 |
+| Commit              | 877fabe5a161c6cf08e38b2ee5fe32157293e958 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -2646,9 +2648,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/burns                                                                |
-| Run          | 49985171725                                                                   |
+| Run          | 50354711375                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 72b5b782db4d93adefa244784b59bb85f433a3b3 (in the history of the built commit) |
+| Event commit | 877fabe5a161c6cf08e38b2ee5fe32157293e958 (in the history of the built commit) |
 
 ## Tools
 
@@ -2673,13 +2675,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.33, the same as the documented version.
+Latest release: 0.0.35, newer than the documented version (0.0.34).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/burns && cd burns
-git checkout 72b5b782db4d93adefa244784b59bb85f433a3b3
+git checkout 877fabe5a161c6cf08e38b2ee5fe32157293e958
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
