@@ -113,17 +113,24 @@ def path_timeline(
     if duration <= 0:
         raise ValueError(f"path_timeline: duration must be positive, got {duration}")
     if instants is not None:
-        grid = sorted({round(min(max(float(t), 0.0), duration), _TIME_DIGITS) for t in instants} | {0.0, duration})
+        grid = sorted(
+            {round(min(max(float(t), 0.0), duration), _TIME_DIGITS) for t in instants}
+            | {0.0, duration}
+        )
     else:
         n = max(2, int(samples if samples is not None else DFLT_SAMPLES))
         grid = [duration * i / (n - 1) for i in range(n)]
     rects = [path.evaluate(t / duration) for t in grid]
     channels = [
-        Channel(VIEW, prop, [Keyframe(t, getattr(r, prop)) for t, r in zip(grid, rects)])
+        Channel(
+            VIEW, prop, [Keyframe(t, getattr(r, prop)) for t, r in zip(grid, rects)]
+        )
         for prop in RECT_PROPERTIES
     ]
     return Timeline(
-        duration, [Track(VIEW, [PlacedClip(Clip("burns", duration, channels), 0.0)])], space=view_space()
+        duration,
+        [Track(VIEW, [PlacedClip(Clip("burns", duration, channels), 0.0)])],
+        space=view_space(),
     )
 
 
@@ -191,7 +198,9 @@ class BurnsEngine:
         )
 
 
-def burns_renderer(image: Any, path: BurnsPath, *, samples: int | None = None, **options: Any):
+def burns_renderer(
+    image: Any, path: BurnsPath, *, samples: int | None = None, **options: Any
+):
     """An ``an`` ``Renderer`` that films ``image`` along ``path``: the core's clock, capture and mp4 sink.
 
     ``options`` go to :func:`an.engines.frame_stage_renderer` (``name``, ``renderers``, ``error``).

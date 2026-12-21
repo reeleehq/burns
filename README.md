@@ -249,7 +249,10 @@ from burns import ken_burns_path
 from burns.an_engine import burns_renderer
 
 renderer = burns_renderer("photo.jpg", ken_burns_path(1, style="push"))
-renderer.render(Shot(id="pan", renderer="burns", duration=4.0), RenderContext(mall={}, work_dir=".", fps=30, resolution=(1280, 720)))
+renderer.render(
+    Shot(id="pan", renderer="burns", duration=4.0),
+    RenderContext(mall={}, work_dir=".", fps=30, resolution=(1280, 720)),
+)
 ```
 
 ## API
