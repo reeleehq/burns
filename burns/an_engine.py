@@ -18,10 +18,13 @@ points one way.
 
 **Lowering a path.** A :class:`~burns.BurnsPath` puts one easing over the whole
 clock; ``an``'s kernel puts easings on segments. They agree on every sampled
-instant, so the path is lowered to linear keyframes sampled from ``path.evaluate``
-(one per output frame by default, so every frame is exact; ``samples=`` overrides).
-Lowering to the path's own easing as a segment easing, exact between samples, waits
-for a view space that declares CSS easings (burns#24).
+instant, so the path is lowered to linear keyframes sampled from ``path.evaluate``,
+in a property space that declares all four properties as plain numbers (:func:`view_space`;
+the kernel's default space would hold ``w`` and ``h`` until the next key). The engine puts a
+keyframe on every instant the core will ask (each frame and each shutter sample), so every
+frame is exact whatever the frame rate; ``samples=`` overrides with an even grid, exact at
+its keys and linear between. Lowering to the path's own easing as a segment easing, exact
+between samples, waits for a view space that declares CSS easings (burns#24).
 
 What this slice does not do: bind a shot's entities to a still and a path (a shot
 names its image and move; today the engine is constructed with them), and register
@@ -31,8 +34,7 @@ the camera moves in ``an``'s vocabulary. Both are the issue's later steps.
 from __future__ import annotations
 
 import io
-import math
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from contextlib import contextmanager
 from typing import Any
 
@@ -48,27 +50,61 @@ __all__ = [
     "BurnsEngine",
     "RECT_PROPERTIES",
     "VIEW",
+    "VIEW_SPACE",
     "burns_renderer",
     "path_timeline",
     "rect_from_state",
+    "view_space",
 ]
 
 #: The timeline target the crop rectangle lives on, and its four properties.
 VIEW: str = "view"
 RECT_PROPERTIES: tuple[str, ...] = ("x", "y", "w", "h")
+#: The name of the crop rectangle's property space.
+VIEW_SPACE: str = "burns.view"
+#: Instants closer than this (as seconds, in decimals) are one keyframe.
+_TIME_DIGITS: int = 9
 #: Samples of a path when no frame rate is known.
 DFLT_SAMPLES: int = 241
 
 
+def view_space():
+    """The property space of the crop rectangle: four plain numbers (fractions of the image).
+
+    Registered under :data:`VIEW_SPACE` (owner ``burns``) and carried by the timeline and the
+    session, so the core interpolates ``w`` and ``h`` as it does ``x`` and ``y``; without it
+    the kernel's default space holds an undeclared property until the next key.
+    """
+    from an.timing.spaces import FieldDecl, PropertySpace, register_space
+    from an.timing.kinds import NumberKind
+
+    return register_space(
+        PropertySpace(
+            VIEW_SPACE,
+            tuple(FieldDecl(p, NumberKind(), unit="fraction") for p in RECT_PROPERTIES),
+            description="a crop rectangle over a still: x, y, w, h as fractions of the image",
+        ),
+        replace=True,
+        owner="burns",
+    )
+
+
 def path_timeline(
-    path: BurnsPath, duration: float, *, samples: int | None = None, fps: float | None = None
+    path: BurnsPath,
+    duration: float,
+    *,
+    instants: Iterable[float] | None = None,
+    samples: int | None = None,
 ):
     """The ``an.timing`` timeline of ``path`` over ``duration`` seconds.
 
-    Four channels (:data:`RECT_PROPERTIES` on :data:`VIEW`), linear keyframes at
-    ``samples`` evenly spaced instants (default: one per output frame at ``fps``,
-    ``ceil(duration * fps) + 1``, else 241). The path's easing is already in the
-    sampled values.
+    Four channels (:data:`RECT_PROPERTIES` on :data:`VIEW`) of linear keyframes, in the
+    :func:`view_space`, sampled from ``path.evaluate`` (the path's easing is in the values). Where:
+
+    - ``instants``: exactly these times (plus 0 and ``duration``): pass every instant that will be
+      asked (:meth:`~an.engines.FrameJob.requests`, shutter samples included) and each is exact;
+    - ``samples``: that many evenly spaced instants, exact at them and linear between;
+    - neither: :data:`DFLT_SAMPLES` evenly spaced.
     """
     from an.timing.channel import Channel, Keyframe
     from an.timing.clip import Clip
@@ -76,20 +112,19 @@ def path_timeline(
 
     if duration <= 0:
         raise ValueError(f"path_timeline: duration must be positive, got {duration}")
-    if samples is None:
-        samples = math.ceil(duration * fps) + 1 if fps else DFLT_SAMPLES
-    samples = max(2, int(samples))
-    instants = [duration * i / (samples - 1) for i in range(samples)]
-    rects = [path.evaluate(t / duration) for t in instants]
+    if instants is not None:
+        grid = sorted({round(min(max(float(t), 0.0), duration), _TIME_DIGITS) for t in instants} | {0.0, duration})
+    else:
+        n = max(2, int(samples if samples is not None else DFLT_SAMPLES))
+        grid = [duration * i / (n - 1) for i in range(n)]
+    rects = [path.evaluate(t / duration) for t in grid]
     channels = [
-        Channel(
-            VIEW,
-            prop,
-            [Keyframe(t, getattr(r, prop)) for t, r in zip(instants, rects)],
-        )
+        Channel(VIEW, prop, [Keyframe(t, getattr(r, prop)) for t, r in zip(grid, rects)])
         for prop in RECT_PROPERTIES
     ]
-    return Timeline(duration, [Track(VIEW, [PlacedClip(Clip("burns", duration, channels), 0.0)])])
+    return Timeline(
+        duration, [Track(VIEW, [PlacedClip(Clip("burns", duration, channels), 0.0)])], space=view_space()
+    )
 
 
 def rect_from_state(state: Mapping[Any, Any]) -> Rect:
@@ -104,12 +139,16 @@ class _Session:
     def __init__(self, still: np.ndarray, timeline: Any, size: tuple[int, int]):
         self.still = still
         self.timeline = timeline
+        self.space = timeline.space  # the core evaluates ``at(t)`` in it
         self.size = size
 
     def render(self, state: Mapping[Any, Any]) -> bytes:
         """PNG bytes of the crop ``state`` names, at the session's size."""
         height, width = self.still.shape[:2]
-        hold = BurnsPath.from_start_end(rect_from_state(state), rect_from_state(state))
+        rect = rect_from_state(state)
+        if rect.w <= 0 or rect.h <= 0:
+            raise ValueError(f"burns: an empty crop rectangle in the state: {rect}")
+        hold = BurnsPath.from_start_end(rect, rect)
         frame = sample_frame(hold, 0.0, self.still, width, height, *self.size)
         out = io.BytesIO()
         PIL_Image.fromarray(frame).save(out, format="PNG")
@@ -132,10 +171,20 @@ class BurnsEngine:
 
     @contextmanager
     def open(self, job: Any):
-        """Load ``job.shot``: the timeline is the path over the shot's duration."""
-        fps = float(job.ctx.fps)
-        duration = float(job.shot.duration or job.total_frames / fps)
-        timeline = path_timeline(self.path, duration, samples=self.samples, fps=fps)
+        """Load ``job.shot``: the timeline is the path over the shot's duration.
+
+        Keyframes sit on every instant the core will ask (each frame, each shutter sample), so
+        every frame is exact whatever the frame rate; ``samples=`` overrides with an even grid.
+        The output size is the job's: a path's ``output_aspect`` is not consulted (the shot's
+        resolution decides, and the crop is cover-trimmed to it, as ``ken_burns_video`` does
+        for an explicit ``output_size``).
+        """
+        duration = float(job.shot.duration)
+        if self.samples is not None:
+            timeline = path_timeline(self.path, duration, samples=self.samples)
+        else:
+            instants = (t for request in job.requests() for t in request.times)
+            timeline = path_timeline(self.path, duration, instants=instants)
         width, height = job.size
         yield _Session(
             self._still, timeline, (width * job.supersample, height * job.supersample)
