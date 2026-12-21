@@ -7,6 +7,7 @@
 - [burns](index.html.md): Ken Burns pan/zoom video effects: turn a still image — or a sequence of stills — into a pan/zoom fil...
 - [API reference](api.html.md): | burns | burns — Ken Burns pan/zoom video effects. |
 - [burns](_autosummary/burns.html.md): burns — Ken Burns pan/zoom video effects.
+- [burns.an_engine](_autosummary/burns.an_engine.html.md): burns as a state-driven engine for an shots (burns#24, first slice).
 - [burns.backends](_autosummary/burns.backends.html.md): Pluggable single-clip render backends — the open-closed seam.
 - [burns.content](_autosummary/burns.content.html.md): Content-aware Ken Burns: choose crop windows that keep the subject (and any
 - [burns.easing](_autosummary/burns.easing.html.md): Timing functions (easing) for Ken Burns motion.
@@ -15,7 +16,7 @@
 - [burns.rect](_autosummary/burns.rect.html.md): The Ken Burns viewport rectangle — the render-agnostic geometric atom.
 - [burns.render](_autosummary/burns.render.html.md): Ken Burns renderers — turn still images into pan/zoom video.
 - [For AI agents](ai-agents.html.md): burns ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-18 17:58 UTC from commit 877fabe on branch main, for burns 0...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 14:55 UTC from commit 41753d0 on branch main, for burns 0...
 
 ## Optional
 

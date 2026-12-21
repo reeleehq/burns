@@ -1,4 +1,4 @@
-> built 2026-12-18 17:58 UTC from 877fabe (main) · burns 0.0.34. Details: build_info.json
+> built 2026-12-21 14:55 UTC from 41753d0 (main) · burns 0.0.35. Details: build_info.json
 
 # index.html.md
 
@@ -230,6 +230,20 @@ ken_burns_film(panels, saveas="film.mp4", fps=30, audio_path="narration.mp3")
 ## Interop: one spec, many renderers
 
 A `BurnsPath` serializes to a small versioned JSON document via `path.to_dict()` (and back via `BurnsPath.from_dict(...)`). That is the wire format, and it is already shared across two languages: [`kenburnz`](https://www.npmjs.com/package/kenburnz) is a TypeScript port of the same `evaluate(t)` math, living in this repo’s [`ts/`](ts) directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs `.webm` exporter, and `mountPathEntry` — a headless component for *authoring* a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.
+
+### As an engine for `an` shots
+
+burns is part of the [`an`](https://github.com/reeleehq/an) structured-animation framework. With the optional extra (`pip install burns[an]`), `burns.an_engine.burns_renderer(image, path)` is an `an` renderer: `an` owns the clock, the capture loop, supersampling and the mp4, and burns only crops and resamples the rectangle it is handed (`view:x`, `view:y`, `view:w`, `view:h`).
+
+```python
+from an.adapters._base import RenderContext
+from an.ir.schema import Shot
+from burns import ken_burns_path
+from burns.an_engine import burns_renderer
+
+renderer = burns_renderer("photo.jpg", ken_burns_path(1, style="push"))
+renderer.render(Shot(id="pan", renderer="burns", duration=4.0), RenderContext(mall={}, work_dir=".", fps=30, resolution=(1280, 720)))
+```
 
 ## API
 
@@ -1134,14 +1148,135 @@ True
 
 ### Modules
 
-| [`backends`](_autosummary/burns.backends.html.md#module-burns.backends)   | Pluggable single-clip render backends — the open-closed seam.                                                                                       |
-|-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`content`](_autosummary/burns.content.html.md#module-burns.content)     | Content-aware Ken Burns: choose crop windows that keep the subject (and any detected faces) framed, and avoid drifting over empty regions like sky. |
-| [`easing`](_autosummary/burns.easing.html.md#module-burns.easing)       | Timing functions (easing) for Ken Burns motion.                                                                                                     |
-| [`moves`](_autosummary/burns.moves.html.md#module-burns.moves)         | The named camera moves, and the one resolver that expands one into a path.                                                                          |
-| [`path`](_autosummary/burns.path.html.md#module-burns.path)           | The render-agnostic Ken Burns motion spec: [`BurnsPath`](_autosummary/burns.html.md#burns.BurnsPath).                                              |
-| [`rect`](_autosummary/burns.rect.html.md#module-burns.rect)           | The Ken Burns viewport rectangle — the render-agnostic geometric atom.                                                                              |
-| [`render`](_autosummary/burns.render.html.md#module-burns.render)       | Ken Burns **renderers** — turn still images into pan/zoom video.                                                                                    |
+| [`an_engine`](_autosummary/burns.an_engine.html.md#module-burns.an_engine)   | burns as a state-driven engine for `an` shots (burns#24, first slice).                                                                              |
+|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`backends`](_autosummary/burns.backends.html.md#module-burns.backends)     | Pluggable single-clip render backends — the open-closed seam.                                                                                       |
+| [`content`](_autosummary/burns.content.html.md#module-burns.content)       | Content-aware Ken Burns: choose crop windows that keep the subject (and any detected faces) framed, and avoid drifting over empty regions like sky. |
+| [`easing`](_autosummary/burns.easing.html.md#module-burns.easing)         | Timing functions (easing) for Ken Burns motion.                                                                                                     |
+| [`moves`](_autosummary/burns.moves.html.md#module-burns.moves)           | The named camera moves, and the one resolver that expands one into a path.                                                                          |
+| [`path`](_autosummary/burns.path.html.md#module-burns.path)             | The render-agnostic Ken Burns motion spec: [`BurnsPath`](_autosummary/burns.html.md#burns.BurnsPath).                                              |
+| [`rect`](_autosummary/burns.rect.html.md#module-burns.rect)             | The Ken Burns viewport rectangle — the render-agnostic geometric atom.                                                                              |
+| [`render`](_autosummary/burns.render.html.md#module-burns.render)         | Ken Burns **renderers** — turn still images into pan/zoom video.                                                                                    |
+
+
+# _autosummary/burns.an_engine.html.md
+
+# burns.an_engine
+
+burns as a state-driven engine for `an` shots (burns#24, first slice).
+
+`an` splits a renderer into a clock the core owns and an **engine** that draws
+what it is handed (`an.engines`). A burns engine is *state-driven*: its state is
+a crop rectangle over a still (`view:x`, `view:y`, `view:w`, `view:h`, the
+normalised window of [`burns.Rect`](_autosummary/burns.html.md#burns.Rect)), the core evaluates the timeline at each
+frame’s instant, and the engine only crops and resamples. `an` imports nothing of
+burns; this module imports `an` (the optional `an` extra), so the dependency
+points one way.
+
+```pycon
+>>> from burns import BurnsPath, Rect
+>>> path = BurnsPath.from_start_end(Rect(0, 0, 1, 1), Rect.from_center_zoom(0.5, 0.5, 2))
+>>> timeline = path_timeline(path, 1.0, samples=5)
+>>> from an.timing.timeline import evaluate_timeline
+>>> state = evaluate_timeline(timeline, 1.0)
+>>> [round(state[(VIEW, p)], 3) for p in RECT_PROPERTIES]
+[0.25, 0.25, 0.5, 0.5]
+```
+
+**Lowering a path.** A [`BurnsPath`](_autosummary/burns.html.md#burns.BurnsPath) puts one easing over the whole
+clock; `an`’s kernel puts easings on segments. They agree on every sampled
+instant, so the path is lowered to linear keyframes sampled from `path.evaluate`,
+in a property space that declares all four properties as plain numbers ([`view_space()`](_autosummary/burns.an_engine.html.md#burns.an_engine.view_space);
+the kernel’s default space would hold `w` and `h` until the next key). The engine puts a
+keyframe on every instant the core will ask (each frame and each shutter sample), so every
+frame is exact whatever the frame rate; `samples=` overrides with an even grid, exact at
+its keys and linear between. Lowering to the path’s own easing as a segment easing, exact
+between samples, waits for a view space that declares CSS easings (burns#24).
+
+What this slice does not do: bind a shot’s entities to a still and a path (a shot
+names its image and move; today the engine is constructed with them), and register
+the camera moves in `an`’s vocabulary. Both are the issue’s later steps.
+
+### Module Attributes
+
+| [`VIEW`](_autosummary/burns.an_engine.html.md#burns.an_engine.VIEW)       | The timeline target the crop rectangle lives on, and its four properties.   |
+|-------------------------------------------------------------|-----------------------------------------------------------------------------|
+| [`VIEW_SPACE`](_autosummary/burns.an_engine.html.md#burns.an_engine.VIEW_SPACE) | The name of the crop rectangle's property space.                            |
+
+### Functions
+
+| [`burns_renderer`](_autosummary/burns.an_engine.html.md#burns.an_engine.burns_renderer)(image, path, \*[, samples])         | An `an` `Renderer` that films `image` along `path`: the core's clock, capture and mp4 sink.   |
+|-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| [`path_timeline`](_autosummary/burns.an_engine.html.md#burns.an_engine.path_timeline)(path, duration, \*[, instants, ...]) | The `an.timing` timeline of `path` over `duration` seconds.                                   |
+| [`rect_from_state`](_autosummary/burns.an_engine.html.md#burns.an_engine.rect_from_state)(state)                             | The crop rectangle of an evaluated state; a property the state lacks is the whole image's.    |
+| [`view_space`](_autosummary/burns.an_engine.html.md#burns.an_engine.view_space)()                                       | The property space of the crop rectangle: four plain numbers (fractions of the image).        |
+
+### Classes
+
+| [`BurnsEngine`](_autosummary/burns.an_engine.html.md#burns.an_engine.BurnsEngine)(image, path, \*[, samples])   | A stateless factory of crop sessions over one still, moved along one path.   |
+|--------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+
+### *class* burns.an_engine.BurnsEngine(image, path, `*`, samples=None)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+A stateless factory of crop sessions over one still, moved along one path.
+
+```pycon
+>>> BurnsEngine.name
+'burns'
+```
+
+#### open(job)
+
+Load `job.shot`: the timeline is the path over the shot’s duration.
+
+Keyframes sit on every instant the core will ask (each frame, each shutter sample), so
+every frame is exact whatever the frame rate; `samples=` overrides with an even grid.
+The output size is the job’s: a path’s `output_aspect` is not consulted (the shot’s
+resolution decides, and the crop is cover-trimmed to it, as `ken_burns_video` does
+for an explicit `output_size`).
+
+### burns.an_engine.VIEW *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'view'*
+
+The timeline target the crop rectangle lives on, and its four properties.
+
+### burns.an_engine.VIEW_SPACE *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'burns.view'*
+
+The name of the crop rectangle’s property space.
+
+### burns.an_engine.burns_renderer(image, path, `*`, samples=None, \*\*options)
+
+An `an` `Renderer` that films `image` along `path`: the core’s clock, capture and mp4 sink.
+
+`options` go to `an.engines.frame_stage_renderer()` (`name`, `renderers`, `error`).
+
+### burns.an_engine.path_timeline(path, duration, `*`, instants=None, samples=None)
+
+The `an.timing` timeline of `path` over `duration` seconds.
+
+Four channels (`RECT_PROPERTIES` on [`VIEW`](_autosummary/burns.an_engine.html.md#burns.an_engine.VIEW)) of linear keyframes, in the
+[`view_space()`](_autosummary/burns.an_engine.html.md#burns.an_engine.view_space), sampled from `path.evaluate` (the path’s easing is in the values). Where:
+
+- `instants`: exactly these times (plus 0 and `duration`): pass every instant that will be
+  asked (`requests()`, shutter samples included) and each is exact;
+- `samples`: that many evenly spaced instants, exact at them and linear between;
+- neither: `DFLT_SAMPLES` evenly spaced.
+
+### burns.an_engine.rect_from_state(state)
+
+The crop rectangle of an evaluated state; a property the state lacks is the whole image’s.
+
+* **Return type:**
+  [`Rect`](_autosummary/burns.rect.html.md#burns.rect.Rect)
+
+### burns.an_engine.view_space()
+
+The property space of the crop rectangle: four plain numbers (fractions of the image).
+
+Registered under [`VIEW_SPACE`](_autosummary/burns.an_engine.html.md#burns.an_engine.VIEW_SPACE) (owner `burns`) and carried by the timeline and the
+session, so the core interpolates `w` and `h` as it does `x` and `y`; without it
+the kernel’s default space holds an undeclared property until the next key.
 
 
 # _autosummary/burns.backends.html.md
@@ -2626,18 +2761,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-18 17:58 UTC** from commit 877fabe on branch main, for **burns 0.0.34** (from pyproject.toml).
+This documentation was built on **2026-12-21 14:55 UTC** from commit 41753d0 on branch main, for **burns 0.0.35** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.34) is behind the latest release on PyPI (0.0.35): `pip install burns` gives newer code than these docs describe.
+- The documented version (0.0.35) is behind the latest release on PyPI (0.0.36): `pip install burns` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 877fabe5a161c6cf08e38b2ee5fe32157293e958 |
+| Commit              | 41753d07992d403b920aca6af8d58a746d04474e |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -2648,9 +2783,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/burns                                                                |
-| Run          | 50354711375                                                                   |
+| Run          | 50826983951                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 877fabe5a161c6cf08e38b2ee5fe32157293e958 (in the history of the built commit) |
+| Event commit | 41753d07992d403b920aca6af8d58a746d04474e (in the history of the built commit) |
 
 ## Tools
 
@@ -2675,13 +2810,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.35, newer than the documented version (0.0.34).
+Latest release: 0.0.36, newer than the documented version (0.0.35).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/burns && cd burns
-git checkout 877fabe5a161c6cf08e38b2ee5fe32157293e958
+git checkout 41753d07992d403b920aca6af8d58a746d04474e
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

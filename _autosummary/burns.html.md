@@ -872,11 +872,12 @@ True
 
 ### Modules
 
-| [`backends`](burns.backends.html.md#module-burns.backends)   | Pluggable single-clip render backends — the open-closed seam.                                                                                       |
-|-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`content`](burns.content.html.md#module-burns.content)     | Content-aware Ken Burns: choose crop windows that keep the subject (and any detected faces) framed, and avoid drifting over empty regions like sky. |
-| [`easing`](burns.easing.html.md#module-burns.easing)       | Timing functions (easing) for Ken Burns motion.                                                                                                     |
-| [`moves`](burns.moves.html.md#module-burns.moves)         | The named camera moves, and the one resolver that expands one into a path.                                                                          |
-| [`path`](burns.path.html.md#module-burns.path)           | The render-agnostic Ken Burns motion spec: [`BurnsPath`](#burns.BurnsPath).                                              |
-| [`rect`](burns.rect.html.md#module-burns.rect)           | The Ken Burns viewport rectangle — the render-agnostic geometric atom.                                                                              |
-| [`render`](burns.render.html.md#module-burns.render)       | Ken Burns **renderers** — turn still images into pan/zoom video.                                                                                    |
+| [`an_engine`](burns.an_engine.html.md#module-burns.an_engine)   | burns as a state-driven engine for `an` shots (burns#24, first slice).                                                                              |
+|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`backends`](burns.backends.html.md#module-burns.backends)     | Pluggable single-clip render backends — the open-closed seam.                                                                                       |
+| [`content`](burns.content.html.md#module-burns.content)       | Content-aware Ken Burns: choose crop windows that keep the subject (and any detected faces) framed, and avoid drifting over empty regions like sky. |
+| [`easing`](burns.easing.html.md#module-burns.easing)         | Timing functions (easing) for Ken Burns motion.                                                                                                     |
+| [`moves`](burns.moves.html.md#module-burns.moves)           | The named camera moves, and the one resolver that expands one into a path.                                                                          |
+| [`path`](burns.path.html.md#module-burns.path)             | The render-agnostic Ken Burns motion spec: [`BurnsPath`](#burns.BurnsPath).                                              |
+| [`rect`](burns.rect.html.md#module-burns.rect)             | The Ken Burns viewport rectangle — the render-agnostic geometric atom.                                                                              |
+| [`render`](burns.render.html.md#module-burns.render)         | Ken Burns **renderers** — turn still images into pan/zoom video.                                                                                    |

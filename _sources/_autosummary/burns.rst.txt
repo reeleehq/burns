@@ -42,6 +42,7 @@
    :toctree:
    :recursive:
 
+   an_engine
    backends
    content
    easing

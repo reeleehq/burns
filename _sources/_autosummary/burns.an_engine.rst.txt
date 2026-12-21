@@ -1,0 +1,28 @@
+burns.an\_engine
+================
+
+.. automodule:: burns.an_engine
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      VIEW
+      VIEW_SPACE
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      burns_renderer
+      path_timeline
+      rect_from_state
+      view_space
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      BurnsEngine
+   

@@ -5,6 +5,7 @@
 ## Pages in this subsection
 
 - [burns](burns.html.md): burns — Ken Burns pan/zoom video effects.
+- [burns.an_engine](burns.an_engine.html.md): burns as a state-driven engine for an shots (burns#24, first slice).
 - [burns.backends](burns.backends.html.md): Pluggable single-clip render backends — the open-closed seam.
 - [burns.content](burns.content.html.md): Content-aware Ken Burns: choose crop windows that keep the subject (and any
 - [burns.easing](burns.easing.html.md): Timing functions (easing) for Ken Burns motion.

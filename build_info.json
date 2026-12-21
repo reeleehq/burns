@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-18T17:58:47Z",
+  "built_at": "2026-12-21T14:55:28Z",
   "package": {
     "name": "burns",
-    "version": "0.0.34",
+    "version": "0.0.35",
     "display_name": "burns",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "877fabe5a161c6cf08e38b2ee5fe32157293e958",
-    "short_commit": "877fabe",
+    "commit": "41753d07992d403b920aca6af8d58a746d04474e",
+    "short_commit": "41753d0",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/burns",
-    "commit_url": "https://github.com/reeleehq/burns/commit/877fabe5a161c6cf08e38b2ee5fe32157293e958",
+    "commit_url": "https://github.com/reeleehq/burns/commit/41753d07992d403b920aca6af8d58a746d04474e",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/burns",
-    "sha": "877fabe5a161c6cf08e38b2ee5fe32157293e958",
+    "sha": "41753d07992d403b920aca6af8d58a746d04474e",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "50354711375",
-    "run_url": "https://github.com/reeleehq/burns/actions/runs/50354711375",
+    "run_id": "50826983951",
+    "run_url": "https://github.com/reeleehq/burns/actions/runs/50826983951",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -55,21 +55,21 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 8,
-    "objects_documented": 89
+    "modules_documented": 9,
+    "objects_documented": 97
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.35",
+    "latest": "0.0.36",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/burns && cd burns\ngit checkout 877fabe5a161c6cf08e38b2ee5fe32157293e958\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/burns && cd burns\ngit checkout 41753d07992d403b920aca6af8d58a746d04474e\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.34) is behind the latest release on PyPI (0.0.35): `pip install burns` gives newer code than these docs describe."
+      "The documented version (0.0.35) is behind the latest release on PyPI (0.0.36): `pip install burns` gives newer code than these docs describe."
     ]
   }
 }
