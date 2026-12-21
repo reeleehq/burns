@@ -37,7 +37,12 @@ Repository = "https://github.com/reeleehq/burns"
 Documentation = "https://reeleehq.github.io/burns"
 
 [project.optional-dependencies]
+# `an`: burns as a state-driven engine for `an` shots (`burns.an_engine`, burns#24).
+an = [
+    "an",
+]
 dev = [
+    "an",
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "jsonschema>=4.0",

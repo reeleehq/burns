@@ -8,7 +8,7 @@ burns is part of the `an` structured-animation framework (https://github.com/ree
 
 - A camera move is a move of a view through a parameter space. burns realises it as a **crop over pixels**: `push_in` shrinks the crop, so resolution is lost. `an`'s stage engine instead re-renders the scene into the rectangle (a zoom with no resolution loss), and `previz` (https://github.com/thorwhalen/previz, TypeScript) moves an n-dimensional parameter vector (an orbit camera, a chart's axis domain). Same names, same meaning, per-engine lowering.
 - burns' eight camera moves are meant to become entries in `an`'s vocabulary, next to `an`'s nine, in one table. Until that table exists, a change to a move's name or magnitude here should be checked against `an`'s moves (`push_in` exists in both, with different magnitudes today).
-- burns is to register as a state-driven Engine for `an` shots (state = a crop rectangle over a still or a video); the adapter lives here and registers itself, `an`'s core never imports burns.
+- burns is a state-driven Engine for `an` shots (state = a crop rectangle over a still, `view:x/y/w/h`): `burns/an_engine.py` (`BurnsEngine`, `path_timeline`, `burns_renderer(image, path)`; the optional `an` extra); the adapter lives here, `an`'s core never imports burns. Not yet done (burns#24): binding a shot's entities to a still and a move, a video source, registering the module under `an.renderers`, and the camera moves in `an`'s vocabulary.
 - Python and JavaScript bridge: `jy` (https://github.com/i2mint/jy, JavaScript called from Python); the JavaScript-to-Python direction is still to be named.
 - Design background: `misc/docs/core_from_three_genres.md` in the `an` repo (§2.6, camera).
 

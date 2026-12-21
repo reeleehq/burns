@@ -238,6 +238,20 @@ ken_burns_film(panels, saveas="film.mp4", fps=30, audio_path="narration.mp3")
 
 A `BurnsPath` serializes to a small versioned JSON document via `path.to_dict()` (and back via `BurnsPath.from_dict(...)`). That is the wire format, and it is already shared across two languages: [`kenburnz`](https://www.npmjs.com/package/kenburnz) is a TypeScript port of the same `evaluate(t)` math, living in this repo's [`ts/`](ts) directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs `.webm` exporter, and `mountPathEntry` — a headless component for *authoring* a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.
 
+### As an engine for `an` shots
+
+burns is part of the [`an`](https://github.com/reeleehq/an) structured-animation framework. With the optional extra (`pip install burns[an]`), `burns.an_engine.burns_renderer(image, path)` is an `an` renderer: `an` owns the clock, the capture loop, supersampling and the mp4, and burns only crops and resamples the rectangle it is handed (`view:x`, `view:y`, `view:w`, `view:h`).
+
+```python
+from an.adapters._base import RenderContext
+from an.ir.schema import Shot
+from burns import ken_burns_path
+from burns.an_engine import burns_renderer
+
+renderer = burns_renderer("photo.jpg", ken_burns_path(1, style="push"))
+renderer.render(Shot(id="pan", duration=4.0), RenderContext(mall={}, work_dir=".", fps=30, resolution=(1280, 720)))
+```
+
 ## API
 
 | Object | What it does |
