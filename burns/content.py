@@ -70,6 +70,9 @@ MATTE: tuple[int, int, int] = (255, 255, 255)
 #: The EXIF tag that says how a photo is turned (1, or absent: it is not).
 _EXIF_ORIENTATION = 0x0112
 
+#: Where Pillow keeps what says an orientation: EXIF, or XMP, which repeats it.
+_SAYS_ORIENTATION = ("exif", "Raw profile type exif", "XML:com.adobe.xmp", "xmp")
+
 #: The file formats whose 16-bit grey Pillow has opened in mode "I".
 _GREY16_READ_AS_I = frozenset({"PNG", "PPM"})
 
@@ -96,7 +99,7 @@ def as_pil(image: Any):
     >>> as_pil(np.zeros((2, 3, 4), dtype="uint8")).getpixel((0, 0))
     (255, 255, 255)
     """
-    from PIL import Image as PIL_Image, ImageOps
+    from PIL import Image as PIL_Image
     import numpy as np
 
     if isinstance(image, np.ndarray):
@@ -106,8 +109,7 @@ def as_pil(image: Any):
     else:
         img = PIL_Image.open(image)
 
-    if _is_turned(img):
-        img = ImageOps.exif_transpose(img)
+    turn = _turn_upright(img)
     if img.mode.startswith("I"):
         img = _grey8(img)
     if img.has_transparency_data:
@@ -115,15 +117,42 @@ def as_pil(image: Any):
         img = PIL_Image.alpha_composite(
             PIL_Image.new("RGBA", img.size, (*MATTE, 255)), img
         ).convert("RGB")
+    if turn is not None:
+        img = img.transpose(turn)
+        for key in _SAYS_ORIENTATION:  # or the next to load it would turn it again
+            img.info.pop(key, None)
     return img
 
 
-def _is_turned(img) -> bool:
-    """Whether a picture's EXIF says it is stored turned; one nobody can read says nothing."""
-    try:
-        return img.getexif().get(_EXIF_ORIENTATION, 1) != 1
-    except (SyntaxError, struct.error, ValueError, LookupError, TypeError):
-        return False
+def _turn_upright(img):
+    """The ``Image.Transpose`` that turns a picture as its EXIF asks; ``None``: it stays.
+
+    An EXIF nobody can read asks for nothing. Pillow's ``ImageOps.exif_transpose`` is not
+    used: it writes the EXIF again without the tag, and fails when *another* tag is
+    malformed.
+    """
+    from PIL.Image import Transpose
+
+    turns = {
+        2: Transpose.FLIP_LEFT_RIGHT,
+        3: Transpose.ROTATE_180,
+        4: Transpose.FLIP_TOP_BOTTOM,
+        5: Transpose.TRANSPOSE,
+        6: Transpose.ROTATE_270,
+        7: Transpose.TRANSVERSE,
+        8: Transpose.ROTATE_90,
+    }
+
+    def asked():
+        try:
+            return turns.get(img.getexif().get(_EXIF_ORIENTATION))
+        except (SyntaxError, struct.error, ValueError, LookupError, TypeError):
+            return None
+
+    if asked() is None:
+        return None
+    img.load()  # Pillow turns a TIFF itself as it reads the pixels
+    return asked()
 
 
 def _grey8(img):

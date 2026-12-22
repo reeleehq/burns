@@ -24,12 +24,22 @@ def two_halves(size=(W, H)) -> Image.Image:
     return img
 
 
-def turned(path, orientation):
-    """``two_halves`` as a camera held another way stores it: other pixels, and the tag."""
-    undo = {3: Image.Transpose.ROTATE_180, 6: Image.Transpose.ROTATE_90, 8: Image.Transpose.ROTATE_270}
+UNDO = {
+    2: Image.Transpose.FLIP_LEFT_RIGHT,
+    3: Image.Transpose.ROTATE_180,
+    4: Image.Transpose.FLIP_TOP_BOTTOM,
+    5: Image.Transpose.TRANSPOSE,
+    6: Image.Transpose.ROTATE_90,
+    7: Image.Transpose.TRANSVERSE,
+    8: Image.Transpose.ROTATE_270,
+}
+
+
+def turned(path, orientation, img=None):
+    """A picture as a camera held another way stores it: other pixels, and the tag."""
     exif = Image.Exif()
     exif[ORIENTATION] = orientation
-    two_halves().transpose(undo[orientation]).save(path, exif=exif)
+    (img or two_halves()).transpose(UNDO[orientation]).save(path, exif=exif)
     return path
 
 
@@ -95,13 +105,31 @@ def test_so_does_a_film_and_a_shot_of_an(tmp_path, kind):
     assert looks_right(kind, BurnsEngine(still, HOLD)._still.astype(int))
 
 
-@pytest.mark.parametrize("orientation", [3, 6, 8])
-@pytest.mark.parametrize("given", [lambda p: p, str, Image.open])
-def test_a_photo_is_turned_upright_however_it_is_given(tmp_path, orientation, given):
-    img = as_pil(given(turned(tmp_path / "a.png", orientation)))
-    assert img.size == (W, H)
-    assert np.array_equal(np.asarray(img), np.asarray(two_halves()))
-    assert as_pil(img).size == (W, H)  # once: what is loaded can be loaded again
+@pytest.mark.parametrize("orientation", UNDO)
+@pytest.mark.parametrize("name", ["a.png", "a.tif"])
+@pytest.mark.parametrize("given", [str, Image.open])
+def test_a_photo_is_turned_upright_however_it_is_given(tmp_path, orientation, name, given):
+    stored = two_halves()
+    stored.paste((250, 250, 0), (0, 0, 9, 9))  # one corner, so that a mirrored one shows
+    img = as_pil(given(turned(tmp_path / name, orientation, stored)))
+    for loaded in (img, as_pil(img)):  # turned once: what is loaded can be loaded again
+        assert np.array_equal(np.asarray(loaded), np.asarray(stored))
+
+
+def test_a_malformed_tag_beside_the_orientation_does_not_stop_the_turn(tmp_path):
+    ascii_72 = b"\x1a\x01\x02\x00\x03\x00\x00\x0072\x00\x00"  # XResolution, as text
+    orientation_6 = b"\x12\x01\x03\x00\x01\x00\x00\x00\x06\x00\x00\x00"
+    exif = b"Exif\0\0II*\0\x08\0\0\0\x02\x00" + orientation_6 + ascii_72 + b"\0" * 4
+    for name in ("a.jpg", "a.png", "a.webp"):
+        two_halves().transpose(UNDO[6]).save(tmp_path / name, exif=exif)
+        img = as_pil(tmp_path / name)
+        assert (img.size, as_pil(img).size) == ((W, H), (W, H)), name
+
+
+def test_a_turned_grey_photo_is_as_dark_as_an_upright_one(tmp_path):
+    dark = Image.fromarray(np.full((H, W), 250, dtype="uint16"))
+    img = as_pil(turned(tmp_path / "a.png", 6, dark))
+    assert (img.size, img.getpixel((0, 0))) == ((W, H), 1)
 
 
 def test_a_move_is_planned_on_the_picture_that_is_filmed(tmp_path):
