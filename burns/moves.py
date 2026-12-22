@@ -84,7 +84,7 @@ __all__ = [
 #: that live here — :data:`DFLT_ZOOM`, :data:`DRIFT_TRAVEL`, :data:`DRIFT_SPAN`,
 #: :data:`DRIFT_MIN_ROOM`, :data:`AUTO_WEIGHTS` and the order
 #: :func:`choose_move` draws from. Retune any of them and an **unchanged** panel
-#: renders differently.
+#: renders differently. So does loading the picture otherwise (:func:`~burns.content.as_pil`).
 #:
 #: A consumer that caches a render keyed on the panel alone would therefore
 #: serve the old frames forever, or silently produce a cut that disagrees with
@@ -95,9 +95,11 @@ __all__ = [
 #: Deliberately **not** the package version: a burns release that touches only
 #: the renderer must not invalidate anybody's cut, and
 #: ``importlib.metadata.version("burns")`` is unreliable here besides.
-RESOLVER_IMPL_VERSION: int = 2
+RESOLVER_IMPL_VERSION: int = 3
 # 2: a diffuse saliency keep-region is a centre hint, not a cap, and saliency
 #    can be confined to a ``content_box`` (reeleehq/burns#21).
+# 3: a move is planned on the picture as a viewer shows it: turned upright, 16-bit
+#    grey scaled, transparency over white (reeleehq/burns#56).
 
 #: The area (share of the picture) around which a saliency keep-region that
 #: reaches the borders stops being a subject and becomes a centre hint.

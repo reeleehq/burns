@@ -21,13 +21,13 @@ import os
 import tempfile
 from pathlib import Path
 
-import moviepy as mp
 import numpy as np
 from PIL import Image as PIL_Image
 
 from burns._frame import output_size_for, sample_frame
 from burns._util import _auto_video_path, _ensure_output_path, _non_colliding_key
 from burns.backends import DFLT_BACKEND, frame_exact_clip, get_backend, write_clip
+from burns.content import as_pil
 from burns.path import BurnsPath, PanelInput
 from burns.rect import Rect
 
@@ -41,17 +41,14 @@ DEFAULT_DURATION_S = 2.0
 
 
 def _load_image(image, *, where: str) -> tuple[np.ndarray, int, int, Path | None]:
-    """Decode ``image`` (path / PIL.Image / ndarray) to ``(np, w, h, src_path)``."""
-    src_path = None
-    if isinstance(image, (str, Path)):
-        src_path = Path(image)
-        img = PIL_Image.open(str(image)).convert("RGB")
-    elif isinstance(image, np.ndarray):
-        img = PIL_Image.fromarray(image)
-    elif hasattr(image, "convert"):
-        img = image.convert("RGB")
-    else:
+    """Decode ``image`` (path / PIL.Image / ndarray) to ``(np, w, h, src_path)``.
+
+    The picture is the one :func:`burns.content.as_pil` loads, in RGB.
+    """
+    if not isinstance(image, (str, Path, np.ndarray, PIL_Image.Image)):
         raise ValueError(f"{where}: unsupported image type: {type(image)}")
+    src_path = Path(image) if isinstance(image, (str, Path)) else None
+    img = as_pil(image).convert("RGB")
     w, h = img.size
     return np.array(img), w, h, src_path
 
@@ -234,6 +231,8 @@ def ken_burns_film(
 
     clip = frame_exact_clip(make_frame, film_duration, fps)
     if audio_path is not None:
+        import moviepy as mp
+
         clip = clip.with_audio(mp.AudioFileClip(str(audio_path)))
 
     return write_clip(

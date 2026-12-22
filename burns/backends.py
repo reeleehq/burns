@@ -19,13 +19,16 @@ from __future__ import annotations
 import contextlib
 import tempfile
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import TYPE_CHECKING, Callable, Protocol
 
-import moviepy as mp
 import numpy as np
 
 from burns._frame import sample_frame
 from burns.path import BurnsPath
+
+# imported where it is used otherwise: it is slow, and planning needs none of it
+if TYPE_CHECKING:
+    import moviepy as mp
 
 
 def frame_count(duration: float, fps: int) -> int:
@@ -54,6 +57,8 @@ def frame_exact_clip(make_frame: Callable, duration: float, fps: int) -> mp.Vide
 
     Used by every moviepy-based render path, so they share one frame count.
     """
+    import moviepy as mp
+
     n_frames = frame_count(duration, fps)
     return mp.VideoClip(make_frame, duration=(n_frames + _FRAME_MARGIN) / fps).with_fps(
         fps

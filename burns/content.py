@@ -28,6 +28,7 @@ one implementation rather than one per move.
 
 from __future__ import annotations
 
+import struct
 from typing import Any, Callable, Iterable, Optional, Sequence, Union
 
 from burns.easing import DFLT_EASING, EasingLike
@@ -62,22 +63,113 @@ DFLT_KEEP_BOX: Box = (0.15, 0.15, 0.7, 0.7)
 DFLT_KEEP_PAD: float = 0.18
 
 
-def as_pil(image: Any):
-    """Open / convert ``image`` (path, ``PIL.Image``, or ndarray) to a PIL image.
+#: What shows through the transparent parts of a picture: white, the page a
+#: logo, a chart or a line drawing with no background was made to sit on.
+MATTE: tuple[int, int, int] = (255, 255, 255)
 
-    The single entry point for "the caller gave me *some* kind of image". Used
-    by every function here that needs pixels or a size, so a new accepted input
-    type is added in one place — and so a path is opened once per call rather
-    than once per function that wants it.
+#: The EXIF tag that says how a photo is turned (1, or absent: it is not).
+_EXIF_ORIENTATION = 0x0112
+
+#: Where Pillow keeps what says an orientation: EXIF, or XMP, which repeats it.
+_SAYS_ORIENTATION = ("exif", "Raw profile type exif", "XML:com.adobe.xmp", "xmp")
+
+#: The file formats whose 16-bit grey Pillow has opened in mode "I".
+_GREY16_READ_AS_I = frozenset({"PNG", "PPM"})
+
+
+def as_pil(image: Any):
+    """Load ``image`` (path, ``PIL.Image``, or ndarray) as the picture a viewer shows.
+
+    The single entry point for "the caller gave me *some* kind of image". Every
+    function here that needs pixels or a size goes through it, the renderers
+    included, so a move is planned on the picture that is filmed:
+
+    - a photo turned by its EXIF orientation is turned upright;
+    - 16-bit grey is scaled to 8 bits (Pillow's own conversion clips it to white);
+    - transparent parts show :data:`MATTE`, not the colour hidden under them.
+
+    Any other picture is returned as Pillow opens it, in its own mode. The orientation is
+    read off a ``PIL.Image`` too, and Pillow keeps it on a picture turned with ``rotate``:
+    turn one yourself with ``ImageOps.exif_transpose``. A ``uint16`` array is full range,
+    0 to 65535.
+
+    >>> import numpy as np
+    >>> as_pil(np.full((2, 3), 20000, dtype="uint16")).getpixel((0, 0))
+    78
+    >>> as_pil(np.zeros((2, 3, 4), dtype="uint8")).getpixel((0, 0))
+    (255, 255, 255)
     """
     from PIL import Image as PIL_Image
     import numpy as np
 
     if isinstance(image, np.ndarray):
-        return PIL_Image.fromarray(image)
-    if isinstance(image, PIL_Image.Image):
-        return image
-    return PIL_Image.open(image)
+        img = PIL_Image.fromarray(image)
+    elif isinstance(image, PIL_Image.Image):
+        img = image
+    else:
+        img = PIL_Image.open(image)
+
+    turn = _turn_upright(img)
+    if img.mode.startswith("I"):
+        img = _grey8(img)
+    if img.has_transparency_data:
+        img = img.convert("RGBA")
+        img = PIL_Image.alpha_composite(
+            PIL_Image.new("RGBA", img.size, (*MATTE, 255)), img
+        ).convert("RGB")
+    if turn is not None:
+        img = img.transpose(turn)
+        for key in _SAYS_ORIENTATION:  # or the next to load it would turn it again
+            img.info.pop(key, None)
+    return img
+
+
+def _turn_upright(img):
+    """The ``Image.Transpose`` that turns a picture as its EXIF asks; ``None``: it stays.
+
+    An EXIF nobody can read asks for nothing. Pillow's ``ImageOps.exif_transpose`` is not
+    used: it writes the EXIF again without the tag, and fails when *another* tag is
+    malformed.
+    """
+    from PIL.Image import Transpose
+
+    turns = {
+        2: Transpose.FLIP_LEFT_RIGHT,
+        3: Transpose.ROTATE_180,
+        4: Transpose.FLIP_TOP_BOTTOM,
+        5: Transpose.TRANSPOSE,
+        6: Transpose.ROTATE_270,
+        7: Transpose.TRANSVERSE,
+        8: Transpose.ROTATE_90,
+    }
+
+    def asked():
+        try:
+            return turns.get(img.getexif().get(_EXIF_ORIENTATION))
+        except (SyntaxError, struct.error, ValueError, LookupError, TypeError):
+            return None
+
+    if asked() is None:
+        return None
+    img.load()  # Pillow turns a TIFF itself as it reads the pixels
+    return asked()
+
+
+def _grey8(img):
+    """A 16-bit grey picture in 8 bits, its clear value (a PNG can name one) as alpha."""
+    from PIL import Image as PIL_Image
+    import numpy as np
+
+    values = np.asarray(img)
+    # "I" is 32 bits wide: 16-bit grey as some files are read, or a caller's own integers
+    is_16_bit = img.mode != "I" or img.format in _GREY16_READ_AS_I
+    scale = 257 if is_16_bit or values.max(initial=0) > 255 else 1
+    grey = PIL_Image.fromarray((values / scale).round().clip(0, 255).astype("uint8"))
+    clear = img.info.get("transparency")
+    if isinstance(clear, int):
+        alpha = np.where(values == clear, 0, 255).astype("uint8")
+        grey = PIL_Image.merge("LA", (grey, PIL_Image.fromarray(alpha)))
+    return grey
 
 
 def pad_box(box: Box, pad: float = DFLT_KEEP_PAD) -> Box:

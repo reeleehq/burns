@@ -243,7 +243,9 @@ Gotchas:
 
 ## `ken_burns_video(image, path=DEFAULT_BURNS_PATH, *, duration=2.0, fps=30, saveas=None, output_size=None, backend="pillow", ...)`
 
-Render ONE image → mp4. `image` is a path / `PIL.Image` / numpy array. `path` is
+Render ONE image → mp4. `image` is a path / `PIL.Image` / numpy array, filmed as a
+viewer shows it (EXIF orientation applied, 16-bit grey scaled, transparency over
+white). `path` is
 a `BurnsPath`; `duration` is seconds. Returns the output `Path` (auto-named
 `{stem}_kenburns.mp4` next to the source when `saveas` is None).
 
