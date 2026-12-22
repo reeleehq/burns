@@ -28,6 +28,7 @@ one implementation rather than one per move.
 
 from __future__ import annotations
 
+import struct
 from typing import Any, Callable, Iterable, Optional, Sequence, Union
 
 from burns.easing import DFLT_EASING, EasingLike
@@ -69,6 +70,9 @@ MATTE: tuple[int, int, int] = (255, 255, 255)
 #: The EXIF tag that says how a photo is turned (1, or absent: it is not).
 _EXIF_ORIENTATION = 0x0112
 
+#: The file formats whose 16-bit grey Pillow has opened in mode "I".
+_GREY16_READ_AS_I = frozenset({"PNG", "PPM"})
+
 
 def as_pil(image: Any):
     """Load ``image`` (path, ``PIL.Image``, or ndarray) as the picture a viewer shows.
@@ -81,7 +85,10 @@ def as_pil(image: Any):
     - 16-bit grey is scaled to 8 bits (Pillow's own conversion clips it to white);
     - transparent parts show :data:`MATTE`, not the colour hidden under them.
 
-    Any other picture is returned as Pillow opens it, in its own mode.
+    Any other picture is returned as Pillow opens it, in its own mode. The orientation is
+    read off a ``PIL.Image`` too, and Pillow keeps it on a picture turned with ``rotate``:
+    turn one yourself with ``ImageOps.exif_transpose``. A ``uint16`` array is full range,
+    0 to 65535.
 
     >>> import numpy as np
     >>> as_pil(np.full((2, 3), 20000, dtype="uint16")).getpixel((0, 0))
@@ -99,20 +106,41 @@ def as_pil(image: Any):
     else:
         img = PIL_Image.open(image)
 
-    if img.getexif().get(_EXIF_ORIENTATION, 1) != 1:
+    if _is_turned(img):
         img = ImageOps.exif_transpose(img)
     if img.mode.startswith("I"):
-        values = np.asarray(img)
-        # "I" is 32 bits wide, but holds 16-bit grey where Pillow has read a file so
-        if img.mode != "I" or values.max(initial=0) > 255:
-            values = values / 257
-        img = PIL_Image.fromarray(values.round().clip(0, 255).astype("uint8"))
+        img = _grey8(img)
     if img.has_transparency_data:
         img = img.convert("RGBA")
         img = PIL_Image.alpha_composite(
             PIL_Image.new("RGBA", img.size, (*MATTE, 255)), img
         ).convert("RGB")
     return img
+
+
+def _is_turned(img) -> bool:
+    """Whether a picture's EXIF says it is stored turned; one nobody can read says nothing."""
+    try:
+        return img.getexif().get(_EXIF_ORIENTATION, 1) != 1
+    except (SyntaxError, struct.error, ValueError, LookupError, TypeError):
+        return False
+
+
+def _grey8(img):
+    """A 16-bit grey picture in 8 bits, its clear value (a PNG can name one) as alpha."""
+    from PIL import Image as PIL_Image
+    import numpy as np
+
+    values = np.asarray(img)
+    # "I" is 32 bits wide: 16-bit grey as some files are read, or a caller's own integers
+    is_16_bit = img.mode != "I" or img.format in _GREY16_READ_AS_I
+    scale = 257 if is_16_bit or values.max(initial=0) > 255 else 1
+    grey = PIL_Image.fromarray((values / scale).round().clip(0, 255).astype("uint8"))
+    clear = img.info.get("transparency")
+    if isinstance(clear, int):
+        alpha = np.where(values == clear, 0, 255).astype("uint8")
+        grey = PIL_Image.merge("LA", (grey, PIL_Image.fromarray(alpha)))
+    return grey
 
 
 def pad_box(box: Box, pad: float = DFLT_KEEP_PAD) -> Box:

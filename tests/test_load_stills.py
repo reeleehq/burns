@@ -131,6 +131,9 @@ def test_what_is_hidden_under_transparency_is_not_salient(tmp_path):
         (np.full((2, 2), 20000, dtype="int32"), 78),
         (np.full((2, 2), 200, dtype="int32"), 200),  # 8 bits in a wide type
         (np.full((2, 2), 200, dtype="uint8"), 200),
+        (np.full((2, 2), 200, dtype="uint16"), 1),  # always full range
+        (np.full((2, 2), 1_000_000, dtype="int32"), 255),
+        (np.full((2, 2), -5, dtype="int32"), 0),
     ],
 )
 def test_grey_is_scaled_only_from_sixteen_bits(array, value):
@@ -149,6 +152,23 @@ def test_a_palette_picture_with_a_clear_colour_is_laid_on_white(tmp_path):
 def test_half_clear_is_half_white():
     half = np.full((2, 2, 4), (0, 0, 0, 128), dtype="uint8")
     assert as_pil(half).getpixel((0, 0)) == (127, 127, 127)
+    assert as_pil(Image.new("LA", (2, 2), (0, 128))).getpixel((0, 0)) == (127, 127, 127)
+
+
+def test_sixteen_bit_grey_is_as_dark_in_any_file_and_can_have_a_clear_value(tmp_path):
+    values = np.array([[250, 40000]], dtype="uint16")
+    for name in ("a.png", "a.pgm", "a.tif"):
+        Image.fromarray(values).save(tmp_path / name)
+        assert list(np.asarray(as_pil(tmp_path / name)).ravel()) == [1, 156], name
+    Image.fromarray(values).save(tmp_path / "clear.png", transparency=250)
+    assert as_pil(tmp_path / "clear.png").convert("L").getpixel((0, 0)) == 255
+
+
+@pytest.mark.parametrize("exif", [b"Exif\0\0garbage", b"\0" * 20, b"II", b"II*\0\x08"])
+@pytest.mark.parametrize("name", ["a.png", "a.webp", "a.jpg"])
+def test_a_picture_with_an_unreadable_exif_is_filmed_as_stored(tmp_path, name, exif):
+    two_halves().save(tmp_path / name, exif=exif, dpi=(72, 72))
+    assert as_pil(tmp_path / name).size == (W, H)
 
 
 def test_an_ordinary_picture_is_left_alone():

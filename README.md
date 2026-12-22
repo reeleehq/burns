@@ -49,7 +49,7 @@ ken_burns_video("photo.jpg")  # → photo_kenburns.mp4
 
 That's it. The result is an mp4 that slowly zooms into the center of `photo.jpg`.
 
-The picture is filmed as a viewer shows it: a photo the camera turned (EXIF orientation) is upright, 16-bit grey is scaled to 8 bits, and transparent parts are white. A move is planned on that same picture. For another colour behind a transparent one, lay it over that colour first and pass the image.
+The picture is filmed as a viewer shows it: a photo the camera turned (EXIF orientation) is upright, 16-bit grey is scaled to 8 bits, and transparent parts are white. A move is planned on that same picture. For another colour behind a transparent one, lay it over that colour first and pass the image. A `BurnsPath` of your own is read against the upright picture too, as a browser shows it: one worked out from the stored pixels of a turned photo needs making again.
 
 ## Render backends
 

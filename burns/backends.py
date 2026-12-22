@@ -26,9 +26,8 @@ import numpy as np
 from burns._frame import sample_frame
 from burns.path import BurnsPath
 
-if (
-    TYPE_CHECKING
-):  # imported where it is used: it is slow, and planning needs none of it
+# imported where it is used otherwise: it is slow, and planning needs none of it
+if TYPE_CHECKING:
     import moviepy as mp
 
 

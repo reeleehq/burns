@@ -22,6 +22,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from PIL import Image as PIL_Image
 
 from burns._frame import output_size_for, sample_frame
 from burns._util import _auto_video_path, _ensure_output_path, _non_colliding_key
@@ -44,10 +45,9 @@ def _load_image(image, *, where: str) -> tuple[np.ndarray, int, int, Path | None
 
     The picture is the one :func:`burns.content.as_pil` loads, in RGB.
     """
+    if not isinstance(image, (str, Path, np.ndarray, PIL_Image.Image)):
+        raise ValueError(f"{where}: unsupported image type: {type(image)}")
     src_path = Path(image) if isinstance(image, (str, Path)) else None
-    if src_path is None and not isinstance(image, np.ndarray):
-        if not hasattr(image, "convert"):
-            raise ValueError(f"{where}: unsupported image type: {type(image)}")
     img = as_pil(image).convert("RGB")
     w, h = img.size
     return np.array(img), w, h, src_path
