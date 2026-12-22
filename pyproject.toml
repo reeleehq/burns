@@ -36,6 +36,10 @@ Homepage = "https://github.com/reeleehq/burns"
 Repository = "https://github.com/reeleehq/burns"
 Documentation = "https://reeleehq.github.io/burns"
 
+# `renderer: burns` in an `an` scene: `an` imports this module when it looks a renderer up.
+[project.entry-points."an.renderers"]
+burns = "burns.an_shots"
+
 [project.optional-dependencies]
 # `an`: burns as a state-driven engine for `an` shots (`burns.an_engine`, burns#24).
 an = [
