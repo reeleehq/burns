@@ -357,13 +357,13 @@ downstream needs to import <a class="reference internal" href="#module-burns.mov
 
 <dl class="py data">
 <dt class="sig sig-object py" id="burns.moves.RESOLVER_IMPL_VERSION">
-<span class="sig-prename descclassname"><span class="pre">burns.moves.</span></span><span class="sig-name descname"><span class="pre">RESOLVER_IMPL_VERSION</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#burns.moves.RESOLVER_IMPL_VERSION" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">burns.moves.</span></span><span class="sig-name descname"><span class="pre">RESOLVER_IMPL_VERSION</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#burns.moves.RESOLVER_IMPL_VERSION" title="Link to this definition">#</a></dt>
 <dd><p>The identity of the resolver’s <em>geometry</em>, for a caller’s cache key.</p>
 <p>A stored panel is an intent, so the pixels it becomes depend on constants
 that live here — <a class="reference internal" href="#burns.moves.DFLT_ZOOM" title="burns.moves.DFLT_ZOOM"><code class="xref py py-data docutils literal notranslate"><span class="pre">DFLT_ZOOM</span></code></a>, <a class="reference internal" href="#burns.moves.DRIFT_TRAVEL" title="burns.moves.DRIFT_TRAVEL"><code class="xref py py-data docutils literal notranslate"><span class="pre">DRIFT_TRAVEL</span></code></a>, <a class="reference internal" href="#burns.moves.DRIFT_SPAN" title="burns.moves.DRIFT_SPAN"><code class="xref py py-data docutils literal notranslate"><span class="pre">DRIFT_SPAN</span></code></a>,
 <a class="reference internal" href="#burns.moves.DRIFT_MIN_ROOM" title="burns.moves.DRIFT_MIN_ROOM"><code class="xref py py-data docutils literal notranslate"><span class="pre">DRIFT_MIN_ROOM</span></code></a>, <a class="reference internal" href="#burns.moves.AUTO_WEIGHTS" title="burns.moves.AUTO_WEIGHTS"><code class="xref py py-data docutils literal notranslate"><span class="pre">AUTO_WEIGHTS</span></code></a> and the order
 <a class="reference internal" href="#burns.moves.choose_move" title="burns.moves.choose_move"><code class="xref py py-func docutils literal notranslate"><span class="pre">choose_move()</span></code></a> draws from. Retune any of them and an <strong>unchanged</strong> panel
-renders differently.</p>
+renders differently. So does loading the picture otherwise (<a class="reference internal" href="burns.content.html#burns.content.as_pil" title="burns.content.as_pil"><code class="xref py py-func docutils literal notranslate"><span class="pre">as_pil()</span></code></a>).</p>
 <p>A consumer that caches a render keyed on the panel alone would therefore
 serve the old frames forever, or silently produce a cut that disagrees with
 its siblings. Put this in the key. It is <code class="docutils literal notranslate"><span class="pre">nw.Transform.impl_version</span></code>’s
@@ -601,7 +601,7 @@ keeps the authored look while changing the window shape:</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=0e525676"></script>
+      <script src="../_static/documentation_options.js?v=aa2ad26f"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

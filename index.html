@@ -182,6 +182,7 @@ data-aria-dark="Switch to auto color mode">
 </span></pre></div>
 </div>
 <p>That’s it. The result is an mp4 that slowly zooms into the center of <code class="docutils literal notranslate"><span class="pre">photo.jpg</span></code>.</p>
+<p>The picture is filmed as a viewer shows it: a photo the camera turned (EXIF orientation) is upright, 16-bit grey is scaled to 8 bits, and transparent parts are white. A move is planned on that same picture. For another colour behind a transparent one, lay it over that colour first and pass the image. A <code class="docutils literal notranslate"><span class="pre">BurnsPath</span></code> of your own is read against the upright picture too, as a browser shows it: one worked out from the stored pixels of a turned photo needs making again.</p>
 </section>
 <section id="render-backends">
 <h2>Render backends<a class="headerlink" href="#render-backends" title="Link to this heading">#</a></h2>
@@ -328,7 +329,7 @@ data-aria-dark="Switch to auto color mode">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">resolve_move</span><span class="p">(</span><span class="n">panel</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">image</span><span class="o">=</span><span class="n">still</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="mi">9</span> <span class="o">/</span> <span class="mi">16</span><span class="p">,</span> <span class="n">on_aspect_mismatch</span><span class="o">=</span><span class="s2">"refit"</span><span class="p">)</span>
 </span></pre></div>
 </div>
-<p><strong>Caching a render? Put <code class="docutils literal notranslate"><span class="pre">burns.RESOLVER_IMPL_VERSION</span></code> in the key.</strong> A stored panel is an intent, so the pixels it becomes are decided by constants in this module (<code class="docutils literal notranslate"><span class="pre">DFLT_ZOOM</span></code>, <code class="docutils literal notranslate"><span class="pre">DRIFT_TRAVEL</span></code>, <code class="docutils literal notranslate"><span class="pre">DRIFT_SPAN</span></code>, <code class="docutils literal notranslate"><span class="pre">DRIFT_MIN_ROOM</span></code>, <code class="docutils literal notranslate"><span class="pre">AUTO_WEIGHTS</span></code>). Retune any of them and an unchanged panel renders differently — so a key built from the panel alone serves the old frames forever, or produces a cut that silently disagrees with its siblings. It is <code class="docutils literal notranslate"><span class="pre">nw.Transform.impl_version</span></code>’s contract, <em>a lock not a receipt</em>: bumped when the geometry changes, left alone for a docstring. Deliberately <strong>not</strong> the package version, so a burns release that touches only the renderer invalidates nobody’s cut.</p>
+<p><strong>Caching a render? Put <code class="docutils literal notranslate"><span class="pre">burns.RESOLVER_IMPL_VERSION</span></code> in the key.</strong> A stored panel is an intent, so the pixels it becomes are decided by constants in this module (<code class="docutils literal notranslate"><span class="pre">DFLT_ZOOM</span></code>, <code class="docutils literal notranslate"><span class="pre">DRIFT_TRAVEL</span></code>, <code class="docutils literal notranslate"><span class="pre">DRIFT_SPAN</span></code>, <code class="docutils literal notranslate"><span class="pre">DRIFT_MIN_ROOM</span></code>, <code class="docutils literal notranslate"><span class="pre">AUTO_WEIGHTS</span></code>) and by how the picture is loaded. Change any of them and an unchanged panel renders differently — so a key built from the panel alone serves the old frames forever, or produces a cut that silently disagrees with its siblings. It is <code class="docutils literal notranslate"><span class="pre">nw.Transform.impl_version</span></code>’s contract, <em>a lock not a receipt</em>: bumped when the geometry changes, left alone for a docstring. Deliberately <strong>not</strong> the package version, so a burns release that touches only the renderer invalidates nobody’s cut.</p>
 <p><strong><code class="docutils literal notranslate"><span class="pre">seed</span></code> is not a position.</strong> Deriving motion from a panel’s ordinal (<code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">%</span> <span class="pre">2</span></code> for the style, <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">%</span> <span class="pre">4</span></code> for the zoom) means reordering one panel changes the camera on every panel after it, and “keep this move, change this picture” cannot be said at all. <code class="docutils literal notranslate"><span class="pre">resolve_move</span></code> is a pure function of its arguments and never of a position: mint a <code class="docutils literal notranslate"><span class="pre">seed</span></code> once, store it beside the move, and the move survives every reorder.</p>
 <p>The seed does exactly one job — choosing which concrete move <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> becomes (<code class="docutils literal notranslate"><span class="pre">choose_move(seed)</span></code> says which, so a UI can show it and a user can pin it). It deliberately does not perturb a named move’s zoom or framing: a decision a seed can still nudge is not a decision.</p>
 <div class="table-wrapper colwidths-auto docutils container">
@@ -463,7 +464,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 04:18 UTC from <a href="https://github.com/reeleehq/burns/commit/2075b62ae2651f975df0644e71c23bdebbc3d501">2075b62</a> (main) · burns 0.0.36 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 05:04 UTC from <a href="https://github.com/reeleehq/burns/commit/345587d9c2acc7ad5d67d3f8db23b77412807014">345587d</a> (main) · burns 0.0.37 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -498,7 +499,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=0e525676"></script>
+      <script src="_static/documentation_options.js?v=aa2ad26f"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

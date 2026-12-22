@@ -1,4 +1,4 @@
-> built 2026-12-22 04:18 UTC from 2075b62 (main) · burns 0.0.36. Details: build_info.json
+> built 2026-12-22 05:04 UTC from 345587d (main) · burns 0.0.37. Details: build_info.json
 
 # index.html.md
 
@@ -50,6 +50,8 @@ ken_burns_video("photo.jpg")  # → photo_kenburns.mp4
 ```
 
 That’s it. The result is an mp4 that slowly zooms into the center of `photo.jpg`.
+
+The picture is filmed as a viewer shows it: a photo the camera turned (EXIF orientation) is upright, 16-bit grey is scaled to 8 bits, and transparent parts are white. A move is planned on that same picture. For another colour behind a transparent one, lay it over that colour first and pass the image. A `BurnsPath` of your own is read against the upright picture too, as a browser shows it: one worked out from the stored pixels of a turned photo needs making again.
 
 ## Render backends
 
@@ -197,7 +199,7 @@ An override is returned exactly as authored. If its `output_aspect` contradicts 
 resolve_move(panel.path, image=still, aspect=9 / 16, on_aspect_mismatch="refit")
 ```
 
-**Caching a render? Put `burns.RESOLVER_IMPL_VERSION` in the key.** A stored panel is an intent, so the pixels it becomes are decided by constants in this module (`DFLT_ZOOM`, `DRIFT_TRAVEL`, `DRIFT_SPAN`, `DRIFT_MIN_ROOM`, `AUTO_WEIGHTS`). Retune any of them and an unchanged panel renders differently — so a key built from the panel alone serves the old frames forever, or produces a cut that silently disagrees with its siblings. It is `nw.Transform.impl_version`’s contract, *a lock not a receipt*: bumped when the geometry changes, left alone for a docstring. Deliberately **not** the package version, so a burns release that touches only the renderer invalidates nobody’s cut.
+**Caching a render? Put `burns.RESOLVER_IMPL_VERSION` in the key.** A stored panel is an intent, so the pixels it becomes are decided by constants in this module (`DFLT_ZOOM`, `DRIFT_TRAVEL`, `DRIFT_SPAN`, `DRIFT_MIN_ROOM`, `AUTO_WEIGHTS`) and by how the picture is loaded. Change any of them and an unchanged panel renders differently — so a key built from the panel alone serves the old frames forever, or produces a cut that silently disagrees with its siblings. It is `nw.Transform.impl_version`’s contract, *a lock not a receipt*: bumped when the geometry changes, left alone for a docstring. Deliberately **not** the package version, so a burns release that touches only the renderer invalidates nobody’s cut.
 
 **`seed` is not a position.** Deriving motion from a panel’s ordinal (`i % 2` for the style, `i % 4` for the zoom) means reordering one panel changes the camera on every panel after it, and “keep this move, change this picture” cannot be said at all. `resolve_move` is a pure function of its arguments and never of a position: mint a `seed` once, store it beside the move, and the move survives every reorder.
 
@@ -1468,10 +1470,11 @@ one implementation rather than one per move.
 |------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
 | [`DFLT_KEEP_BOX`](_autosummary/burns.content.html.md#burns.content.DFLT_KEEP_BOX)   | Where the keep-region defaults to when nothing is known about the picture: a generous centered box. |
 | [`DFLT_KEEP_PAD`](_autosummary/burns.content.html.md#burns.content.DFLT_KEEP_PAD)   | Fractional breathing room around the keep-region.                                                   |
+| [`MATTE`](_autosummary/burns.content.html.md#burns.content.MATTE)           | white, the page a logo, a chart or a line drawing with no background was made to sit on.            |
 
 ### Functions
 
-| [`as_pil`](_autosummary/burns.content.html.md#burns.content.as_pil)(image)                                      | Open / convert `image` (path, `PIL.Image`, or ndarray) to a PIL image.                                                                                                                                                                                           |
+| [`as_pil`](_autosummary/burns.content.html.md#burns.content.as_pil)(image)                                      | Load `image` (path, `PIL.Image`, or ndarray) as the picture a viewer shows.                                                                                                                                                                                      |
 |-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`axis_maxima`](_autosummary/burns.content.html.md#burns.content.axis_maxima)(img_w, img_h[, output_aspect])         | The largest `(w, h)` window, in image units, matching `output_aspect`.                                                                                                                                                                                           |
 | [`content_aware_path`](_autosummary/burns.content.html.md#burns.content.content_aware_path)(img_w, img_h, \*[, ...])        | A `BurnsPath` that keeps the subject/faces framed while zooming toward or away from them — the content-aware counterpart of [`ken_burns_path()`](_autosummary/burns.path.html.md#burns.path.ken_burns_path).                                         |
@@ -1501,14 +1504,38 @@ given an image, return normalized face boxes (empty if none).
 
 alias of `Callable`[[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)], [`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]]
 
+### burns.content.MATTE *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[int](https://docs.python.org/3/builtins/functions.html#int), [int](https://docs.python.org/3/builtins/functions.html#int), [int](https://docs.python.org/3/builtins/functions.html#int)]* *= (255, 255, 255)*
+
+white, the page a
+logo, a chart or a line drawing with no background was made to sit on.
+
+* **Type:**
+  What shows through the transparent parts of a picture
+
 ### burns.content.as_pil(image)
 
-Open / convert `image` (path, `PIL.Image`, or ndarray) to a PIL image.
+Load `image` (path, `PIL.Image`, or ndarray) as the picture a viewer shows.
 
-The single entry point for “the caller gave me *some* kind of image”. Used
-by every function here that needs pixels or a size, so a new accepted input
-type is added in one place — and so a path is opened once per call rather
-than once per function that wants it.
+The single entry point for “the caller gave me *some* kind of image”. Every
+function here that needs pixels or a size goes through it, the renderers
+included, so a move is planned on the picture that is filmed:
+
+- a photo turned by its EXIF orientation is turned upright;
+- 16-bit grey is scaled to 8 bits (Pillow’s own conversion clips it to white);
+- transparent parts show [`MATTE`](_autosummary/burns.content.html.md#burns.content.MATTE), not the colour hidden under them.
+
+Any other picture is returned as Pillow opens it, in its own mode. The orientation is
+read off a `PIL.Image` too, and Pillow keeps it on a picture turned with `rotate`:
+turn one yourself with `ImageOps.exif_transpose`. A `uint16` array is full range,
+0 to 65535.
+
+```pycon
+>>> import numpy as np
+>>> as_pil(np.full((2, 3), 20000, dtype="uint16")).getpixel((0, 0))
+78
+>>> as_pil(np.zeros((2, 3, 4), dtype="uint8")).getpixel((0, 0))
+(255, 255, 255)
+```
 
 ### burns.content.axis_maxima(img_w, img_h, output_aspect=None)
 
@@ -1944,7 +1971,7 @@ A plain [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueE
 `ValueError` around its authoring layer keeps working, and so nothing
 downstream needs to import [`burns.moves`](_autosummary/burns.moves.html.md#module-burns.moves) to handle it.
 
-### burns.moves.RESOLVER_IMPL_VERSION *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 2*
+### burns.moves.RESOLVER_IMPL_VERSION *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 3*
 
 The identity of the resolver’s *geometry*, for a caller’s cache key.
 
@@ -1952,7 +1979,7 @@ A stored panel is an intent, so the pixels it becomes depend on constants
 that live here — [`DFLT_ZOOM`](_autosummary/burns.moves.html.md#burns.moves.DFLT_ZOOM), [`DRIFT_TRAVEL`](_autosummary/burns.moves.html.md#burns.moves.DRIFT_TRAVEL), [`DRIFT_SPAN`](_autosummary/burns.moves.html.md#burns.moves.DRIFT_SPAN),
 [`DRIFT_MIN_ROOM`](_autosummary/burns.moves.html.md#burns.moves.DRIFT_MIN_ROOM), [`AUTO_WEIGHTS`](_autosummary/burns.moves.html.md#burns.moves.AUTO_WEIGHTS) and the order
 [`choose_move()`](_autosummary/burns.moves.html.md#burns.moves.choose_move) draws from. Retune any of them and an **unchanged** panel
-renders differently.
+renders differently. So does loading the picture otherwise ([`as_pil()`](_autosummary/burns.content.html.md#burns.content.as_pil)).
 
 A consumer that caches a render keyed on the panel alone would therefore
 serve the old frames forever, or silently produce a cut that disagrees with
@@ -2781,7 +2808,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 04:18 UTC** from commit 2075b62 on branch main, for **burns 0.0.36** (from pyproject.toml).
+This documentation was built on **2026-12-22 05:04 UTC** from commit 345587d on branch main, for **burns 0.0.37** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -2790,7 +2817,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2075b62ae2651f975df0644e71c23bdebbc3d501 |
+| Commit              | 345587d9c2acc7ad5d67d3f8db23b77412807014 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -2801,9 +2828,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/burns                                                                |
-| Run          | 50970372146                                                                   |
+| Run          | 50977088790                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 2075b62ae2651f975df0644e71c23bdebbc3d501 (in the history of the built commit) |
+| Event commit | 345587d9c2acc7ad5d67d3f8db23b77412807014 (in the history of the built commit) |
 
 ## Tools
 
@@ -2828,13 +2855,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.36, the same as the documented version.
+Latest release: 0.0.37, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/burns && cd burns
-git checkout 2075b62ae2651f975df0644e71c23bdebbc3d501
+git checkout 345587d9c2acc7ad5d67d3f8db23b77412807014
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

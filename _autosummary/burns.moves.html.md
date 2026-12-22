@@ -177,7 +177,7 @@ A plain [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueE
 `ValueError` around its authoring layer keeps working, and so nothing
 downstream needs to import [`burns.moves`](#module-burns.moves) to handle it.
 
-### burns.moves.RESOLVER_IMPL_VERSION *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 2*
+### burns.moves.RESOLVER_IMPL_VERSION *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 3*
 
 The identity of the resolver’s *geometry*, for a caller’s cache key.
 
@@ -185,7 +185,7 @@ A stored panel is an intent, so the pixels it becomes depend on constants
 that live here — [`DFLT_ZOOM`](#burns.moves.DFLT_ZOOM), [`DRIFT_TRAVEL`](#burns.moves.DRIFT_TRAVEL), [`DRIFT_SPAN`](#burns.moves.DRIFT_SPAN),
 [`DRIFT_MIN_ROOM`](#burns.moves.DRIFT_MIN_ROOM), [`AUTO_WEIGHTS`](#burns.moves.AUTO_WEIGHTS) and the order
 [`choose_move()`](#burns.moves.choose_move) draws from. Retune any of them and an **unchanged** panel
-renders differently.
+renders differently. So does loading the picture otherwise ([`as_pil()`](burns.content.html.md#burns.content.as_pil)).
 
 A consumer that caches a render keyed on the panel alone would therefore
 serve the old frames forever, or silently produce a cut that disagrees with

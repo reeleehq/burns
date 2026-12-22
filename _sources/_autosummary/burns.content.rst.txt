@@ -11,6 +11,7 @@ burns.content
       FacesDetector
       DFLT_KEEP_BOX
       DFLT_KEEP_PAD
+      MATTE
    
    .. rubric:: Functions
 

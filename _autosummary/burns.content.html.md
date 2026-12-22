@@ -33,10 +33,11 @@ one implementation rather than one per move.
 |------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
 | [`DFLT_KEEP_BOX`](#burns.content.DFLT_KEEP_BOX)   | Where the keep-region defaults to when nothing is known about the picture: a generous centered box. |
 | [`DFLT_KEEP_PAD`](#burns.content.DFLT_KEEP_PAD)   | Fractional breathing room around the keep-region.                                                   |
+| [`MATTE`](#burns.content.MATTE)           | white, the page a logo, a chart or a line drawing with no background was made to sit on.            |
 
 ### Functions
 
-| [`as_pil`](#burns.content.as_pil)(image)                                      | Open / convert `image` (path, `PIL.Image`, or ndarray) to a PIL image.                                                                                                                                                                                           |
+| [`as_pil`](#burns.content.as_pil)(image)                                      | Load `image` (path, `PIL.Image`, or ndarray) as the picture a viewer shows.                                                                                                                                                                                      |
 |-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`axis_maxima`](#burns.content.axis_maxima)(img_w, img_h[, output_aspect])         | The largest `(w, h)` window, in image units, matching `output_aspect`.                                                                                                                                                                                           |
 | [`content_aware_path`](#burns.content.content_aware_path)(img_w, img_h, \*[, ...])        | A `BurnsPath` that keeps the subject/faces framed while zooming toward or away from them — the content-aware counterpart of [`ken_burns_path()`](burns.path.html.md#burns.path.ken_burns_path).                                         |
@@ -66,14 +67,38 @@ given an image, return normalized face boxes (empty if none).
 
 alias of `Callable`[[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)], [`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]]
 
+### burns.content.MATTE *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[int](https://docs.python.org/3/builtins/functions.html#int), [int](https://docs.python.org/3/builtins/functions.html#int), [int](https://docs.python.org/3/builtins/functions.html#int)]* *= (255, 255, 255)*
+
+white, the page a
+logo, a chart or a line drawing with no background was made to sit on.
+
+* **Type:**
+  What shows through the transparent parts of a picture
+
 ### burns.content.as_pil(image)
 
-Open / convert `image` (path, `PIL.Image`, or ndarray) to a PIL image.
+Load `image` (path, `PIL.Image`, or ndarray) as the picture a viewer shows.
 
-The single entry point for “the caller gave me *some* kind of image”. Used
-by every function here that needs pixels or a size, so a new accepted input
-type is added in one place — and so a path is opened once per call rather
-than once per function that wants it.
+The single entry point for “the caller gave me *some* kind of image”. Every
+function here that needs pixels or a size goes through it, the renderers
+included, so a move is planned on the picture that is filmed:
+
+- a photo turned by its EXIF orientation is turned upright;
+- 16-bit grey is scaled to 8 bits (Pillow’s own conversion clips it to white);
+- transparent parts show [`MATTE`](#burns.content.MATTE), not the colour hidden under them.
+
+Any other picture is returned as Pillow opens it, in its own mode. The orientation is
+read off a `PIL.Image` too, and Pillow keeps it on a picture turned with `rotate`:
+turn one yourself with `ImageOps.exif_transpose`. A `uint16` array is full range,
+0 to 65535.
+
+```pycon
+>>> import numpy as np
+>>> as_pil(np.full((2, 3), 20000, dtype="uint16")).getpixel((0, 0))
+78
+>>> as_pil(np.zeros((2, 3, 4), dtype="uint8")).getpixel((0, 0))
+(255, 255, 255)
+```
 
 ### burns.content.axis_maxima(img_w, img_h, output_aspect=None)
 

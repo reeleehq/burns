@@ -144,13 +144,13 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="21"><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 </span><span data-line="22"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 </span><span data-line="23">
-</span><span data-line="24"><span class="kn">import</span><span class="w"> </span><span class="nn">moviepy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
-</span><span data-line="25"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-</span><span data-line="26"><span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span> <span class="k">as</span> <span class="n">PIL_Image</span>
-</span><span data-line="27">
-</span><span data-line="28"><span class="kn">from</span><span class="w"> </span><span class="nn">burns._frame</span><span class="w"> </span><span class="kn">import</span> <span class="n">output_size_for</span><span class="p">,</span> <span class="n">sample_frame</span>
-</span><span data-line="29"><span class="kn">from</span><span class="w"> </span><span class="nn">burns._util</span><span class="w"> </span><span class="kn">import</span> <span class="n">_auto_video_path</span><span class="p">,</span> <span class="n">_ensure_output_path</span><span class="p">,</span> <span class="n">_non_colliding_key</span>
-</span><span data-line="30"><span class="kn">from</span><span class="w"> </span><span class="nn">burns.backends</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_BACKEND</span><span class="p">,</span> <span class="n">frame_exact_clip</span><span class="p">,</span> <span class="n">get_backend</span><span class="p">,</span> <span class="n">write_clip</span>
+</span><span data-line="24"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="25"><span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span> <span class="k">as</span> <span class="n">PIL_Image</span>
+</span><span data-line="26">
+</span><span data-line="27"><span class="kn">from</span><span class="w"> </span><span class="nn">burns._frame</span><span class="w"> </span><span class="kn">import</span> <span class="n">output_size_for</span><span class="p">,</span> <span class="n">sample_frame</span>
+</span><span data-line="28"><span class="kn">from</span><span class="w"> </span><span class="nn">burns._util</span><span class="w"> </span><span class="kn">import</span> <span class="n">_auto_video_path</span><span class="p">,</span> <span class="n">_ensure_output_path</span><span class="p">,</span> <span class="n">_non_colliding_key</span>
+</span><span data-line="29"><span class="kn">from</span><span class="w"> </span><span class="nn">burns.backends</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_BACKEND</span><span class="p">,</span> <span class="n">frame_exact_clip</span><span class="p">,</span> <span class="n">get_backend</span><span class="p">,</span> <span class="n">write_clip</span>
+</span><span data-line="30"><span class="kn">from</span><span class="w"> </span><span class="nn">burns.content</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_pil</span>
 </span><span data-line="31"><span class="kn">from</span><span class="w"> </span><span class="nn">burns.path</span><span class="w"> </span><span class="kn">import</span> <span class="n">BurnsPath</span><span class="p">,</span> <span class="n">PanelInput</span>
 </span><span data-line="32"><span class="kn">from</span><span class="w"> </span><span class="nn">burns.rect</span><span class="w"> </span><span class="kn">import</span> <span class="n">Rect</span>
 </span><span data-line="33">
@@ -164,209 +164,208 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="41">
 </span><span data-line="42">
 </span><span data-line="43"><span class="k">def</span><span class="w"> </span><span class="nf">_load_image</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
-</span><span data-line="44"><span class="w">    </span><span class="sd">"""Decode ``image`` (path / PIL.Image / ndarray) to ``(np, w, h, src_path)``."""</span>
-</span><span data-line="45">    <span class="n">src_path</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="46">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">)):</span>
-</span><span data-line="47">        <span class="n">src_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
-</span><span data-line="48">        <span class="n">img</span> <span class="o">=</span> <span class="n">PIL_Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">image</span><span class="p">))</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">)</span>
-</span><span data-line="49">    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-</span><span data-line="50">        <span class="n">img</span> <span class="o">=</span> <span class="n">PIL_Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
-</span><span data-line="51">    <span class="k">elif</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="s2">"convert"</span><span class="p">):</span>
-</span><span data-line="52">        <span class="n">img</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">)</span>
-</span><span data-line="53">    <span class="k">else</span><span class="p">:</span>
-</span><span data-line="54">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">where</span><span class="si">}</span><span class="s2">: unsupported image type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">image</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="55">    <span class="n">w</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">size</span>
-</span><span data-line="56">    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">img</span><span class="p">),</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">src_path</span>
-</span><span data-line="57">
-</span><span data-line="58">
+</span><span data-line="44"><span class="w">    </span><span class="sd">"""Decode ``image`` (path / PIL.Image / ndarray) to ``(np, w, h, src_path)``.</span>
+</span><span data-line="45">
+</span><span data-line="46"><span class="sd">    The picture is the one :func:`burns.content.as_pil` loads, in RGB.</span>
+</span><span data-line="47"><span class="sd">    """</span>
+</span><span data-line="48">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">PIL_Image</span><span class="o">.</span><span class="n">Image</span><span class="p">)):</span>
+</span><span data-line="49">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">where</span><span class="si">}</span><span class="s2">: unsupported image type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">image</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="50">    <span class="n">src_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">image</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="51">    <span class="n">img</span> <span class="o">=</span> <span class="n">as_pil</span><span class="p">(</span><span class="n">image</span><span class="p">)</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">)</span>
+</span><span data-line="52">    <span class="n">w</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">size</span>
+</span><span data-line="53">    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">img</span><span class="p">),</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">src_path</span>
+</span><span data-line="54">
+</span><span data-line="55">
 <div class="viewcode-block" id="ken_burns_video">
 <a class="viewcode-back" href="../../_autosummary/burns.render.html#burns.ken_burns_video">[docs]</a>
-</span><span data-line="59"><span class="k">def</span><span class="w"> </span><span class="nf">ken_burns_video</span><span class="p">(</span>
-</span><span data-line="60">    <span class="n">image</span><span class="p">,</span>
-</span><span data-line="61">    <span class="n">path</span><span class="p">:</span> <span class="n">BurnsPath</span> <span class="o">=</span> <span class="n">DEFAULT_BURNS_PATH</span><span class="p">,</span>
-</span><span data-line="62">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="63">    <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_DURATION_S</span><span class="p">,</span>
-</span><span data-line="64">    <span class="n">fps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
-</span><span data-line="65">    <span class="n">saveas</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="66">    <span class="n">output_size</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="67">    <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_BACKEND</span><span class="p">,</span>
-</span><span data-line="68">    <span class="n">codec</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"libx264"</span><span class="p">,</span>
-</span><span data-line="69">    <span class="n">audio_codec</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"aac"</span><span class="p">,</span>
-</span><span data-line="70">    <span class="o">**</span><span class="n">write_kwargs</span><span class="p">,</span>
-</span><span data-line="71"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="72"><span class="w">    </span><span class="sd">"""Render one image into a pan/zoom video from a :class:`BurnsPath`.</span>
-</span><span data-line="73">
-</span><span data-line="74"><span class="sd">    Args:</span>
-</span><span data-line="75"><span class="sd">        image: path / ``PIL.Image`` / ``np.ndarray``.</span>
-</span><span data-line="76"><span class="sd">        path: the motion spec. Default is a 2-second standard push-in.</span>
-</span><span data-line="77"><span class="sd">        duration: clip length in seconds (the path's clock is normalized, so</span>
-</span><span data-line="78"><span class="sd">            duration is supplied here, not baked into the path).</span>
-</span><span data-line="79"><span class="sd">        fps: frames per second.</span>
-</span><span data-line="80"><span class="sd">        saveas: output path. Default: the source image's name with</span>
-</span><span data-line="81"><span class="sd">            ``_kenburns`` appended (auto-uniquified so an existing file is not</span>
-</span><span data-line="82"><span class="sd">            overwritten). Required-ish when ``image`` has no source path —</span>
-</span><span data-line="83"><span class="sd">            falls back to a temp file.</span>
-</span><span data-line="84"><span class="sd">        output_size: explicit ``(width, height)`` (even-snapped). If omitted and</span>
-</span><span data-line="85"><span class="sd">            ``path.output_aspect`` is set, the size is derived from it; otherwise</span>
-</span><span data-line="86"><span class="sd">            the source image's size is used.</span>
-</span><span data-line="87"><span class="sd">        backend: registered render backend name (default ``"pillow"``).</span>
-</span><span data-line="88"><span class="sd">        codec, audio_codec, **write_kwargs: forwarded to ``write_videofile``.</span>
+</span><span data-line="56"><span class="k">def</span><span class="w"> </span><span class="nf">ken_burns_video</span><span class="p">(</span>
+</span><span data-line="57">    <span class="n">image</span><span class="p">,</span>
+</span><span data-line="58">    <span class="n">path</span><span class="p">:</span> <span class="n">BurnsPath</span> <span class="o">=</span> <span class="n">DEFAULT_BURNS_PATH</span><span class="p">,</span>
+</span><span data-line="59">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="60">    <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_DURATION_S</span><span class="p">,</span>
+</span><span data-line="61">    <span class="n">fps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
+</span><span data-line="62">    <span class="n">saveas</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="63">    <span class="n">output_size</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="64">    <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_BACKEND</span><span class="p">,</span>
+</span><span data-line="65">    <span class="n">codec</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"libx264"</span><span class="p">,</span>
+</span><span data-line="66">    <span class="n">audio_codec</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"aac"</span><span class="p">,</span>
+</span><span data-line="67">    <span class="o">**</span><span class="n">write_kwargs</span><span class="p">,</span>
+</span><span data-line="68"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="69"><span class="w">    </span><span class="sd">"""Render one image into a pan/zoom video from a :class:`BurnsPath`.</span>
+</span><span data-line="70">
+</span><span data-line="71"><span class="sd">    Args:</span>
+</span><span data-line="72"><span class="sd">        image: path / ``PIL.Image`` / ``np.ndarray``.</span>
+</span><span data-line="73"><span class="sd">        path: the motion spec. Default is a 2-second standard push-in.</span>
+</span><span data-line="74"><span class="sd">        duration: clip length in seconds (the path's clock is normalized, so</span>
+</span><span data-line="75"><span class="sd">            duration is supplied here, not baked into the path).</span>
+</span><span data-line="76"><span class="sd">        fps: frames per second.</span>
+</span><span data-line="77"><span class="sd">        saveas: output path. Default: the source image's name with</span>
+</span><span data-line="78"><span class="sd">            ``_kenburns`` appended (auto-uniquified so an existing file is not</span>
+</span><span data-line="79"><span class="sd">            overwritten). Required-ish when ``image`` has no source path —</span>
+</span><span data-line="80"><span class="sd">            falls back to a temp file.</span>
+</span><span data-line="81"><span class="sd">        output_size: explicit ``(width, height)`` (even-snapped). If omitted and</span>
+</span><span data-line="82"><span class="sd">            ``path.output_aspect`` is set, the size is derived from it; otherwise</span>
+</span><span data-line="83"><span class="sd">            the source image's size is used.</span>
+</span><span data-line="84"><span class="sd">        backend: registered render backend name (default ``"pillow"``).</span>
+</span><span data-line="85"><span class="sd">        codec, audio_codec, **write_kwargs: forwarded to ``write_videofile``.</span>
+</span><span data-line="86">
+</span><span data-line="87"><span class="sd">    Returns:</span>
+</span><span data-line="88"><span class="sd">        The output :class:`~pathlib.Path`.</span>
 </span><span data-line="89">
-</span><span data-line="90"><span class="sd">    Returns:</span>
-</span><span data-line="91"><span class="sd">        The output :class:`~pathlib.Path`.</span>
-</span><span data-line="92">
-</span><span data-line="93"><span class="sd">    Examples:</span>
-</span><span data-line="94"><span class="sd">        &gt;&gt;&gt; ken_burns_video("photo.jpg")  # 2s push-in  # doctest: +SKIP</span>
-</span><span data-line="95"><span class="sd">        &gt;&gt;&gt; from burns import ken_burns_path</span>
-</span><span data-line="96"><span class="sd">        &gt;&gt;&gt; ken_burns_video(  # doctest: +SKIP</span>
-</span><span data-line="97"><span class="sd">        ...     "photo.jpg", ken_burns_path(1), duration=5.0, saveas="out.mp4"</span>
-</span><span data-line="98"><span class="sd">        ... )</span>
-</span><span data-line="99"><span class="sd">    """</span>
-</span><span data-line="100">    <span class="k">if</span> <span class="n">duration</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-</span><span data-line="101">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ken_burns_video: duration must be &gt; 0, got </span><span class="si">{</span><span class="n">duration</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="102">    <span class="n">img_np</span><span class="p">,</span> <span class="n">img_w</span><span class="p">,</span> <span class="n">img_h</span><span class="p">,</span> <span class="n">src_path</span> <span class="o">=</span> <span class="n">_load_image</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s2">"ken_burns_video"</span><span class="p">)</span>
-</span><span data-line="103">    <span class="n">out_w</span><span class="p">,</span> <span class="n">out_h</span> <span class="o">=</span> <span class="n">output_size_for</span><span class="p">(</span>
-</span><span data-line="104">        <span class="n">img_w</span><span class="p">,</span> <span class="n">img_h</span><span class="p">,</span> <span class="n">output_aspect</span><span class="o">=</span><span class="n">path</span><span class="o">.</span><span class="n">output_aspect</span><span class="p">,</span> <span class="n">output_size</span><span class="o">=</span><span class="n">output_size</span>
-</span><span data-line="105">    <span class="p">)</span>
-</span><span data-line="106">    <span class="n">output_path</span> <span class="o">=</span> <span class="n">_resolve_output</span><span class="p">(</span><span class="n">saveas</span><span class="p">,</span> <span class="n">src_path</span><span class="p">)</span>
-</span><span data-line="107">    <span class="k">return</span> <span class="n">get_backend</span><span class="p">(</span><span class="n">backend</span><span class="p">)(</span>
-</span><span data-line="108">        <span class="n">img_np</span><span class="p">,</span>
-</span><span data-line="109">        <span class="n">img_w</span><span class="p">,</span>
-</span><span data-line="110">        <span class="n">img_h</span><span class="p">,</span>
-</span><span data-line="111">        <span class="n">path</span><span class="p">,</span>
-</span><span data-line="112">        <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
-</span><span data-line="113">        <span class="n">fps</span><span class="o">=</span><span class="n">fps</span><span class="p">,</span>
-</span><span data-line="114">        <span class="n">output</span><span class="o">=</span><span class="n">output_path</span><span class="p">,</span>
-</span><span data-line="115">        <span class="n">out_w</span><span class="o">=</span><span class="n">out_w</span><span class="p">,</span>
-</span><span data-line="116">        <span class="n">out_h</span><span class="o">=</span><span class="n">out_h</span><span class="p">,</span>
-</span><span data-line="117">        <span class="n">codec</span><span class="o">=</span><span class="n">codec</span><span class="p">,</span>
-</span><span data-line="118">        <span class="n">audio_codec</span><span class="o">=</span><span class="n">audio_codec</span><span class="p">,</span>
-</span><span data-line="119">        <span class="o">**</span><span class="n">write_kwargs</span><span class="p">,</span>
-</span><span data-line="120">    <span class="p">)</span></div>
+</span><span data-line="90"><span class="sd">    Examples:</span>
+</span><span data-line="91"><span class="sd">        &gt;&gt;&gt; ken_burns_video("photo.jpg")  # 2s push-in  # doctest: +SKIP</span>
+</span><span data-line="92"><span class="sd">        &gt;&gt;&gt; from burns import ken_burns_path</span>
+</span><span data-line="93"><span class="sd">        &gt;&gt;&gt; ken_burns_video(  # doctest: +SKIP</span>
+</span><span data-line="94"><span class="sd">        ...     "photo.jpg", ken_burns_path(1), duration=5.0, saveas="out.mp4"</span>
+</span><span data-line="95"><span class="sd">        ... )</span>
+</span><span data-line="96"><span class="sd">    """</span>
+</span><span data-line="97">    <span class="k">if</span> <span class="n">duration</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="98">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ken_burns_video: duration must be &gt; 0, got </span><span class="si">{</span><span class="n">duration</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="99">    <span class="n">img_np</span><span class="p">,</span> <span class="n">img_w</span><span class="p">,</span> <span class="n">img_h</span><span class="p">,</span> <span class="n">src_path</span> <span class="o">=</span> <span class="n">_load_image</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s2">"ken_burns_video"</span><span class="p">)</span>
+</span><span data-line="100">    <span class="n">out_w</span><span class="p">,</span> <span class="n">out_h</span> <span class="o">=</span> <span class="n">output_size_for</span><span class="p">(</span>
+</span><span data-line="101">        <span class="n">img_w</span><span class="p">,</span> <span class="n">img_h</span><span class="p">,</span> <span class="n">output_aspect</span><span class="o">=</span><span class="n">path</span><span class="o">.</span><span class="n">output_aspect</span><span class="p">,</span> <span class="n">output_size</span><span class="o">=</span><span class="n">output_size</span>
+</span><span data-line="102">    <span class="p">)</span>
+</span><span data-line="103">    <span class="n">output_path</span> <span class="o">=</span> <span class="n">_resolve_output</span><span class="p">(</span><span class="n">saveas</span><span class="p">,</span> <span class="n">src_path</span><span class="p">)</span>
+</span><span data-line="104">    <span class="k">return</span> <span class="n">get_backend</span><span class="p">(</span><span class="n">backend</span><span class="p">)(</span>
+</span><span data-line="105">        <span class="n">img_np</span><span class="p">,</span>
+</span><span data-line="106">        <span class="n">img_w</span><span class="p">,</span>
+</span><span data-line="107">        <span class="n">img_h</span><span class="p">,</span>
+</span><span data-line="108">        <span class="n">path</span><span class="p">,</span>
+</span><span data-line="109">        <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
+</span><span data-line="110">        <span class="n">fps</span><span class="o">=</span><span class="n">fps</span><span class="p">,</span>
+</span><span data-line="111">        <span class="n">output</span><span class="o">=</span><span class="n">output_path</span><span class="p">,</span>
+</span><span data-line="112">        <span class="n">out_w</span><span class="o">=</span><span class="n">out_w</span><span class="p">,</span>
+</span><span data-line="113">        <span class="n">out_h</span><span class="o">=</span><span class="n">out_h</span><span class="p">,</span>
+</span><span data-line="114">        <span class="n">codec</span><span class="o">=</span><span class="n">codec</span><span class="p">,</span>
+</span><span data-line="115">        <span class="n">audio_codec</span><span class="o">=</span><span class="n">audio_codec</span><span class="p">,</span>
+</span><span data-line="116">        <span class="o">**</span><span class="n">write_kwargs</span><span class="p">,</span>
+</span><span data-line="117">    <span class="p">)</span></div>
 
-</span><span data-line="121">
-</span><span data-line="122">
-</span><span data-line="123"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_output</span><span class="p">(</span><span class="n">saveas</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">src_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="124"><span class="w">    </span><span class="sd">"""Pick the output path: explicit ``saveas``, else auto-name from source."""</span>
-</span><span data-line="125">    <span class="k">if</span> <span class="n">saveas</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="126">        <span class="n">output_path</span> <span class="o">=</span> <span class="n">_ensure_output_path</span><span class="p">(</span><span class="n">saveas</span><span class="p">)</span>
-</span><span data-line="127">        <span class="k">if</span> <span class="ow">not</span> <span class="n">output_path</span><span class="o">.</span><span class="n">suffix</span> <span class="ow">or</span> <span class="n">output_path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_VIDEO_EXTS</span><span class="p">:</span>
-</span><span data-line="128">            <span class="n">output_path</span> <span class="o">=</span> <span class="n">output_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".mp4"</span><span class="p">)</span>
-</span><span data-line="129">        <span class="k">return</span> <span class="n">output_path</span>
-</span><span data-line="130">    <span class="k">if</span> <span class="n">src_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="131">        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">())</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"kenburns_</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()</span><span class="si">}</span><span class="s2">.mp4"</span>
-</span><span data-line="132">    <span class="n">output_path</span> <span class="o">=</span> <span class="n">_auto_video_path</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">src_path</span><span class="p">),</span> <span class="s2">"_kenburns"</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="s2">".mp4"</span><span class="p">)</span>
-</span><span data-line="133">    <span class="n">directory</span> <span class="o">=</span> <span class="n">output_path</span><span class="o">.</span><span class="n">parent</span>
-</span><span data-line="134">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="135">        <span class="n">existing</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">directory</span><span class="p">))</span> <span class="k">if</span> <span class="n">directory</span> <span class="k">else</span> <span class="nb">set</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="s2">"."</span><span class="p">))</span>
-</span><span data-line="136">    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
-</span><span data-line="137">        <span class="n">existing</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-</span><span data-line="138">    <span class="k">if</span> <span class="n">output_path</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">existing</span><span class="p">:</span>
-</span><span data-line="139">        <span class="n">output_path</span> <span class="o">=</span> <span class="n">directory</span> <span class="o">/</span> <span class="n">_non_colliding_key</span><span class="p">(</span><span class="n">output_path</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">existing</span><span class="p">)</span>
-</span><span data-line="140">    <span class="k">return</span> <span class="n">output_path</span>
-</span><span data-line="141">
-</span><span data-line="142">
+</span><span data-line="118">
+</span><span data-line="119">
+</span><span data-line="120"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_output</span><span class="p">(</span><span class="n">saveas</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">src_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="121"><span class="w">    </span><span class="sd">"""Pick the output path: explicit ``saveas``, else auto-name from source."""</span>
+</span><span data-line="122">    <span class="k">if</span> <span class="n">saveas</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="123">        <span class="n">output_path</span> <span class="o">=</span> <span class="n">_ensure_output_path</span><span class="p">(</span><span class="n">saveas</span><span class="p">)</span>
+</span><span data-line="124">        <span class="k">if</span> <span class="ow">not</span> <span class="n">output_path</span><span class="o">.</span><span class="n">suffix</span> <span class="ow">or</span> <span class="n">output_path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_VIDEO_EXTS</span><span class="p">:</span>
+</span><span data-line="125">            <span class="n">output_path</span> <span class="o">=</span> <span class="n">output_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".mp4"</span><span class="p">)</span>
+</span><span data-line="126">        <span class="k">return</span> <span class="n">output_path</span>
+</span><span data-line="127">    <span class="k">if</span> <span class="n">src_path</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="128">        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">gettempdir</span><span class="p">())</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"kenburns_</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()</span><span class="si">}</span><span class="s2">.mp4"</span>
+</span><span data-line="129">    <span class="n">output_path</span> <span class="o">=</span> <span class="n">_auto_video_path</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">src_path</span><span class="p">),</span> <span class="s2">"_kenburns"</span><span class="p">,</span> <span class="n">ext</span><span class="o">=</span><span class="s2">".mp4"</span><span class="p">)</span>
+</span><span data-line="130">    <span class="n">directory</span> <span class="o">=</span> <span class="n">output_path</span><span class="o">.</span><span class="n">parent</span>
+</span><span data-line="131">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="132">        <span class="n">existing</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">directory</span><span class="p">))</span> <span class="k">if</span> <span class="n">directory</span> <span class="k">else</span> <span class="nb">set</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="s2">"."</span><span class="p">))</span>
+</span><span data-line="133">    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+</span><span data-line="134">        <span class="n">existing</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+</span><span data-line="135">    <span class="k">if</span> <span class="n">output_path</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">existing</span><span class="p">:</span>
+</span><span data-line="136">        <span class="n">output_path</span> <span class="o">=</span> <span class="n">directory</span> <span class="o">/</span> <span class="n">_non_colliding_key</span><span class="p">(</span><span class="n">output_path</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">existing</span><span class="p">)</span>
+</span><span data-line="137">    <span class="k">return</span> <span class="n">output_path</span>
+</span><span data-line="138">
+</span><span data-line="139">
 <div class="viewcode-block" id="ken_burns_film">
 <a class="viewcode-back" href="../../_autosummary/burns.render.html#burns.ken_burns_film">[docs]</a>
-</span><span data-line="143"><span class="k">def</span><span class="w"> </span><span class="nf">ken_burns_film</span><span class="p">(</span>
-</span><span data-line="144">    <span class="n">panels</span><span class="p">,</span>
-</span><span data-line="145">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="146">    <span class="n">saveas</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="147">    <span class="n">fps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
-</span><span data-line="148">    <span class="n">audio_path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span data-line="149">    <span class="n">codec</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"libx264"</span><span class="p">,</span>
-</span><span data-line="150">    <span class="n">audio_codec</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"aac"</span><span class="p">,</span>
-</span><span data-line="151">    <span class="o">**</span><span class="n">write_kwargs</span><span class="p">,</span>
-</span><span data-line="152"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="153"><span class="w">    </span><span class="sd">"""Render an N-panel Ken Burns film in a single pass.</span>
-</span><span data-line="154">
-</span><span data-line="155"><span class="sd">    Each panel is an ``(image, path, duration_s)`` triple</span>
-</span><span data-line="156"><span class="sd">    (:data:`burns.PanelInput`): ``image`` is a path / ``PIL.Image`` /</span>
-</span><span data-line="157"><span class="sd">    ``np.ndarray``, ``path`` a :class:`BurnsPath`, ``duration_s`` how long the</span>
-</span><span data-line="158"><span class="sd">    panel occupies the film. Panels play back-to-back; the camera cuts at panel</span>
-</span><span data-line="159"><span class="sd">    boundaries but motion never pauses on a static frame within a panel.</span>
-</span><span data-line="160">
-</span><span data-line="161"><span class="sd">    A single ``VideoClip`` (rather than per-panel render + concatenate) avoids</span>
-</span><span data-line="162"><span class="sd">    the concat re-encode seam and per-panel tail freeze, and keeps frame</span>
-</span><span data-line="163"><span class="sd">    generation lazy via one global ``make_frame(t)`` closure.</span>
-</span><span data-line="164">
-</span><span data-line="165"><span class="sd">    Args:</span>
-</span><span data-line="166"><span class="sd">        panels: iterable of ``(image, path, duration_s)`` triples.</span>
-</span><span data-line="167"><span class="sd">        saveas: output mp4 path (required — a film has no single source image).</span>
-</span><span data-line="168"><span class="sd">        fps: frame rate.</span>
-</span><span data-line="169"><span class="sd">        audio_path: optional pre-built track (already matching the film</span>
-</span><span data-line="170"><span class="sd">            duration); muxed in when supplied. Per-panel audio assembly is the</span>
-</span><span data-line="171"><span class="sd">            caller's job — the renderer stays pure visual.</span>
-</span><span data-line="172"><span class="sd">        codec, audio_codec, **write_kwargs: forwarded to ``write_videofile``.</span>
-</span><span data-line="173">
-</span><span data-line="174"><span class="sd">    Returns:</span>
-</span><span data-line="175"><span class="sd">        The written mp4 :class:`~pathlib.Path`.</span>
-</span><span data-line="176"><span class="sd">    """</span>
-</span><span data-line="177">    <span class="n">panel_renders</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="178">    <span class="n">film_duration</span> <span class="o">=</span> <span class="mf">0.0</span>
-</span><span data-line="179">    <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">panel</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">panels</span><span class="p">):</span>
-</span><span data-line="180">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">panel</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
-</span><span data-line="181">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span data-line="182">                <span class="sa">f</span><span class="s2">"panel </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">: expected (image, path, duration_s) triple, got </span><span class="si">{</span><span class="n">panel</span><span class="si">!r}</span><span class="s2">"</span>
-</span><span data-line="183">            <span class="p">)</span>
-</span><span data-line="184">        <span class="n">image</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">duration</span> <span class="o">=</span> <span class="n">panel</span>
-</span><span data-line="185">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">BurnsPath</span><span class="p">):</span>
-</span><span data-line="186">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"panel </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">: path must be a BurnsPath, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="187">        <span class="n">duration</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span>
-</span><span data-line="188">        <span class="k">if</span> <span class="n">duration</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-</span><span data-line="189">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"panel </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">: duration_s must be &gt; 0, got </span><span class="si">{</span><span class="n">duration</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="190">        <span class="n">img_np</span><span class="p">,</span> <span class="n">img_w</span><span class="p">,</span> <span class="n">img_h</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_load_image</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="sa">f</span><span class="s2">"panel </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="191">        <span class="n">panel_renders</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span data-line="192">            <span class="p">{</span>
-</span><span data-line="193">                <span class="s2">"img_np"</span><span class="p">:</span> <span class="n">img_np</span><span class="p">,</span>
-</span><span data-line="194">                <span class="s2">"img_w"</span><span class="p">:</span> <span class="n">img_w</span><span class="p">,</span>
-</span><span data-line="195">                <span class="s2">"img_h"</span><span class="p">:</span> <span class="n">img_h</span><span class="p">,</span>
-</span><span data-line="196">                <span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span>
-</span><span data-line="197">                <span class="s2">"duration"</span><span class="p">:</span> <span class="n">duration</span><span class="p">,</span>
-</span><span data-line="198">                <span class="s2">"film_offset"</span><span class="p">:</span> <span class="n">film_duration</span><span class="p">,</span>
-</span><span data-line="199">                <span class="s2">"output_aspect"</span><span class="p">:</span> <span class="n">path</span><span class="o">.</span><span class="n">output_aspect</span><span class="p">,</span>
-</span><span data-line="200">                <span class="s2">"size"</span><span class="p">:</span> <span class="p">(</span><span class="n">img_w</span><span class="p">,</span> <span class="n">img_h</span><span class="p">),</span>
-</span><span data-line="201">            <span class="p">}</span>
-</span><span data-line="202">        <span class="p">)</span>
-</span><span data-line="203">        <span class="n">film_duration</span> <span class="o">+=</span> <span class="n">duration</span>
+</span><span data-line="140"><span class="k">def</span><span class="w"> </span><span class="nf">ken_burns_film</span><span class="p">(</span>
+</span><span data-line="141">    <span class="n">panels</span><span class="p">,</span>
+</span><span data-line="142">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="143">    <span class="n">saveas</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="144">    <span class="n">fps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span>
+</span><span data-line="145">    <span class="n">audio_path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="146">    <span class="n">codec</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"libx264"</span><span class="p">,</span>
+</span><span data-line="147">    <span class="n">audio_codec</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"aac"</span><span class="p">,</span>
+</span><span data-line="148">    <span class="o">**</span><span class="n">write_kwargs</span><span class="p">,</span>
+</span><span data-line="149"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="150"><span class="w">    </span><span class="sd">"""Render an N-panel Ken Burns film in a single pass.</span>
+</span><span data-line="151">
+</span><span data-line="152"><span class="sd">    Each panel is an ``(image, path, duration_s)`` triple</span>
+</span><span data-line="153"><span class="sd">    (:data:`burns.PanelInput`): ``image`` is a path / ``PIL.Image`` /</span>
+</span><span data-line="154"><span class="sd">    ``np.ndarray``, ``path`` a :class:`BurnsPath`, ``duration_s`` how long the</span>
+</span><span data-line="155"><span class="sd">    panel occupies the film. Panels play back-to-back; the camera cuts at panel</span>
+</span><span data-line="156"><span class="sd">    boundaries but motion never pauses on a static frame within a panel.</span>
+</span><span data-line="157">
+</span><span data-line="158"><span class="sd">    A single ``VideoClip`` (rather than per-panel render + concatenate) avoids</span>
+</span><span data-line="159"><span class="sd">    the concat re-encode seam and per-panel tail freeze, and keeps frame</span>
+</span><span data-line="160"><span class="sd">    generation lazy via one global ``make_frame(t)`` closure.</span>
+</span><span data-line="161">
+</span><span data-line="162"><span class="sd">    Args:</span>
+</span><span data-line="163"><span class="sd">        panels: iterable of ``(image, path, duration_s)`` triples.</span>
+</span><span data-line="164"><span class="sd">        saveas: output mp4 path (required — a film has no single source image).</span>
+</span><span data-line="165"><span class="sd">        fps: frame rate.</span>
+</span><span data-line="166"><span class="sd">        audio_path: optional pre-built track (already matching the film</span>
+</span><span data-line="167"><span class="sd">            duration); muxed in when supplied. Per-panel audio assembly is the</span>
+</span><span data-line="168"><span class="sd">            caller's job — the renderer stays pure visual.</span>
+</span><span data-line="169"><span class="sd">        codec, audio_codec, **write_kwargs: forwarded to ``write_videofile``.</span>
+</span><span data-line="170">
+</span><span data-line="171"><span class="sd">    Returns:</span>
+</span><span data-line="172"><span class="sd">        The written mp4 :class:`~pathlib.Path`.</span>
+</span><span data-line="173"><span class="sd">    """</span>
+</span><span data-line="174">    <span class="n">panel_renders</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="175">    <span class="n">film_duration</span> <span class="o">=</span> <span class="mf">0.0</span>
+</span><span data-line="176">    <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">panel</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">panels</span><span class="p">):</span>
+</span><span data-line="177">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">panel</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">3</span><span class="p">:</span>
+</span><span data-line="178">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="179">                <span class="sa">f</span><span class="s2">"panel </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">: expected (image, path, duration_s) triple, got </span><span class="si">{</span><span class="n">panel</span><span class="si">!r}</span><span class="s2">"</span>
+</span><span data-line="180">            <span class="p">)</span>
+</span><span data-line="181">        <span class="n">image</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">duration</span> <span class="o">=</span> <span class="n">panel</span>
+</span><span data-line="182">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">BurnsPath</span><span class="p">):</span>
+</span><span data-line="183">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"panel </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">: path must be a BurnsPath, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="184">        <span class="n">duration</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span>
+</span><span data-line="185">        <span class="k">if</span> <span class="n">duration</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="186">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"panel </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">: duration_s must be &gt; 0, got </span><span class="si">{</span><span class="n">duration</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="187">        <span class="n">img_np</span><span class="p">,</span> <span class="n">img_w</span><span class="p">,</span> <span class="n">img_h</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_load_image</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="sa">f</span><span class="s2">"panel </span><span class="si">{</span><span class="n">idx</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="188">        <span class="n">panel_renders</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span data-line="189">            <span class="p">{</span>
+</span><span data-line="190">                <span class="s2">"img_np"</span><span class="p">:</span> <span class="n">img_np</span><span class="p">,</span>
+</span><span data-line="191">                <span class="s2">"img_w"</span><span class="p">:</span> <span class="n">img_w</span><span class="p">,</span>
+</span><span data-line="192">                <span class="s2">"img_h"</span><span class="p">:</span> <span class="n">img_h</span><span class="p">,</span>
+</span><span data-line="193">                <span class="s2">"path"</span><span class="p">:</span> <span class="n">path</span><span class="p">,</span>
+</span><span data-line="194">                <span class="s2">"duration"</span><span class="p">:</span> <span class="n">duration</span><span class="p">,</span>
+</span><span data-line="195">                <span class="s2">"film_offset"</span><span class="p">:</span> <span class="n">film_duration</span><span class="p">,</span>
+</span><span data-line="196">                <span class="s2">"output_aspect"</span><span class="p">:</span> <span class="n">path</span><span class="o">.</span><span class="n">output_aspect</span><span class="p">,</span>
+</span><span data-line="197">                <span class="s2">"size"</span><span class="p">:</span> <span class="p">(</span><span class="n">img_w</span><span class="p">,</span> <span class="n">img_h</span><span class="p">),</span>
+</span><span data-line="198">            <span class="p">}</span>
+</span><span data-line="199">        <span class="p">)</span>
+</span><span data-line="200">        <span class="n">film_duration</span> <span class="o">+=</span> <span class="n">duration</span>
+</span><span data-line="201">
+</span><span data-line="202">    <span class="k">if</span> <span class="n">film_duration</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="203">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"ken_burns_film: panels must be non-empty"</span><span class="p">)</span>
 </span><span data-line="204">
-</span><span data-line="205">    <span class="k">if</span> <span class="n">film_duration</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-</span><span data-line="206">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"ken_burns_film: panels must be non-empty"</span><span class="p">)</span>
-</span><span data-line="207">
-</span><span data-line="208">    <span class="c1"># Output frame size = first panel's resolved size (honoring its output_aspect).</span>
-</span><span data-line="209">    <span class="n">first</span> <span class="o">=</span> <span class="n">panel_renders</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</span><span data-line="210">    <span class="n">out_w</span><span class="p">,</span> <span class="n">out_h</span> <span class="o">=</span> <span class="n">output_size_for</span><span class="p">(</span>
-</span><span data-line="211">        <span class="n">first</span><span class="p">[</span><span class="s2">"img_w"</span><span class="p">],</span> <span class="n">first</span><span class="p">[</span><span class="s2">"img_h"</span><span class="p">],</span> <span class="n">output_aspect</span><span class="o">=</span><span class="n">first</span><span class="p">[</span><span class="s2">"output_aspect"</span><span class="p">]</span>
-</span><span data-line="212">    <span class="p">)</span>
-</span><span data-line="213">
-</span><span data-line="214">    <span class="k">def</span><span class="w"> </span><span class="nf">make_frame</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
-</span><span data-line="215">        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;=</span> <span class="n">film_duration</span><span class="p">:</span>
-</span><span data-line="216">            <span class="n">pr</span> <span class="o">=</span> <span class="n">panel_renders</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-</span><span data-line="217">            <span class="n">local_norm</span> <span class="o">=</span> <span class="mf">1.0</span>
-</span><span data-line="218">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="219">            <span class="n">pr</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">panel_renders</span> <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;</span> <span class="n">p</span><span class="p">[</span><span class="s2">"film_offset"</span><span class="p">]</span> <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">])</span>
-</span><span data-line="220">            <span class="n">local_norm</span> <span class="o">=</span> <span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="n">pr</span><span class="p">[</span><span class="s2">"film_offset"</span><span class="p">])</span> <span class="o">/</span> <span class="n">pr</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">]</span>
-</span><span data-line="221">        <span class="k">return</span> <span class="n">sample_frame</span><span class="p">(</span>
-</span><span data-line="222">            <span class="n">pr</span><span class="p">[</span><span class="s2">"path"</span><span class="p">],</span>
-</span><span data-line="223">            <span class="n">local_norm</span><span class="p">,</span>
-</span><span data-line="224">            <span class="n">pr</span><span class="p">[</span><span class="s2">"img_np"</span><span class="p">],</span>
-</span><span data-line="225">            <span class="n">pr</span><span class="p">[</span><span class="s2">"img_w"</span><span class="p">],</span>
-</span><span data-line="226">            <span class="n">pr</span><span class="p">[</span><span class="s2">"img_h"</span><span class="p">],</span>
-</span><span data-line="227">            <span class="n">out_w</span><span class="p">,</span>
-</span><span data-line="228">            <span class="n">out_h</span><span class="p">,</span>
-</span><span data-line="229">        <span class="p">)</span>
-</span><span data-line="230">
-</span><span data-line="231">    <span class="n">output_path</span> <span class="o">=</span> <span class="n">_ensure_output_path</span><span class="p">(</span><span class="n">saveas</span><span class="p">)</span>
-</span><span data-line="232">    <span class="k">if</span> <span class="ow">not</span> <span class="n">output_path</span><span class="o">.</span><span class="n">suffix</span> <span class="ow">or</span> <span class="n">output_path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_VIDEO_EXTS</span><span class="p">:</span>
-</span><span data-line="233">        <span class="n">output_path</span> <span class="o">=</span> <span class="n">output_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".mp4"</span><span class="p">)</span>
-</span><span data-line="234">
-</span><span data-line="235">    <span class="n">clip</span> <span class="o">=</span> <span class="n">frame_exact_clip</span><span class="p">(</span><span class="n">make_frame</span><span class="p">,</span> <span class="n">film_duration</span><span class="p">,</span> <span class="n">fps</span><span class="p">)</span>
-</span><span data-line="236">    <span class="k">if</span> <span class="n">audio_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="237">        <span class="n">clip</span> <span class="o">=</span> <span class="n">clip</span><span class="o">.</span><span class="n">with_audio</span><span class="p">(</span><span class="n">mp</span><span class="o">.</span><span class="n">AudioFileClip</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">audio_path</span><span class="p">)))</span>
-</span><span data-line="238">
-</span><span data-line="239">    <span class="k">return</span> <span class="n">write_clip</span><span class="p">(</span>
-</span><span data-line="240">        <span class="n">clip</span><span class="p">,</span> <span class="n">output_path</span><span class="p">,</span> <span class="n">codec</span><span class="o">=</span><span class="n">codec</span><span class="p">,</span> <span class="n">audio_codec</span><span class="o">=</span><span class="n">audio_codec</span><span class="p">,</span> <span class="o">**</span><span class="n">write_kwargs</span>
-</span><span data-line="241">    <span class="p">)</span></div>
+</span><span data-line="205">    <span class="c1"># Output frame size = first panel's resolved size (honoring its output_aspect).</span>
+</span><span data-line="206">    <span class="n">first</span> <span class="o">=</span> <span class="n">panel_renders</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="207">    <span class="n">out_w</span><span class="p">,</span> <span class="n">out_h</span> <span class="o">=</span> <span class="n">output_size_for</span><span class="p">(</span>
+</span><span data-line="208">        <span class="n">first</span><span class="p">[</span><span class="s2">"img_w"</span><span class="p">],</span> <span class="n">first</span><span class="p">[</span><span class="s2">"img_h"</span><span class="p">],</span> <span class="n">output_aspect</span><span class="o">=</span><span class="n">first</span><span class="p">[</span><span class="s2">"output_aspect"</span><span class="p">]</span>
+</span><span data-line="209">    <span class="p">)</span>
+</span><span data-line="210">
+</span><span data-line="211">    <span class="k">def</span><span class="w"> </span><span class="nf">make_frame</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+</span><span data-line="212">        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;=</span> <span class="n">film_duration</span><span class="p">:</span>
+</span><span data-line="213">            <span class="n">pr</span> <span class="o">=</span> <span class="n">panel_renders</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</span><span data-line="214">            <span class="n">local_norm</span> <span class="o">=</span> <span class="mf">1.0</span>
+</span><span data-line="215">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="216">            <span class="n">pr</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">panel_renders</span> <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;</span> <span class="n">p</span><span class="p">[</span><span class="s2">"film_offset"</span><span class="p">]</span> <span class="o">+</span> <span class="n">p</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">])</span>
+</span><span data-line="217">            <span class="n">local_norm</span> <span class="o">=</span> <span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="n">pr</span><span class="p">[</span><span class="s2">"film_offset"</span><span class="p">])</span> <span class="o">/</span> <span class="n">pr</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">]</span>
+</span><span data-line="218">        <span class="k">return</span> <span class="n">sample_frame</span><span class="p">(</span>
+</span><span data-line="219">            <span class="n">pr</span><span class="p">[</span><span class="s2">"path"</span><span class="p">],</span>
+</span><span data-line="220">            <span class="n">local_norm</span><span class="p">,</span>
+</span><span data-line="221">            <span class="n">pr</span><span class="p">[</span><span class="s2">"img_np"</span><span class="p">],</span>
+</span><span data-line="222">            <span class="n">pr</span><span class="p">[</span><span class="s2">"img_w"</span><span class="p">],</span>
+</span><span data-line="223">            <span class="n">pr</span><span class="p">[</span><span class="s2">"img_h"</span><span class="p">],</span>
+</span><span data-line="224">            <span class="n">out_w</span><span class="p">,</span>
+</span><span data-line="225">            <span class="n">out_h</span><span class="p">,</span>
+</span><span data-line="226">        <span class="p">)</span>
+</span><span data-line="227">
+</span><span data-line="228">    <span class="n">output_path</span> <span class="o">=</span> <span class="n">_ensure_output_path</span><span class="p">(</span><span class="n">saveas</span><span class="p">)</span>
+</span><span data-line="229">    <span class="k">if</span> <span class="ow">not</span> <span class="n">output_path</span><span class="o">.</span><span class="n">suffix</span> <span class="ow">or</span> <span class="n">output_path</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_VIDEO_EXTS</span><span class="p">:</span>
+</span><span data-line="230">        <span class="n">output_path</span> <span class="o">=</span> <span class="n">output_path</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".mp4"</span><span class="p">)</span>
+</span><span data-line="231">
+</span><span data-line="232">    <span class="n">clip</span> <span class="o">=</span> <span class="n">frame_exact_clip</span><span class="p">(</span><span class="n">make_frame</span><span class="p">,</span> <span class="n">film_duration</span><span class="p">,</span> <span class="n">fps</span><span class="p">)</span>
+</span><span data-line="233">    <span class="k">if</span> <span class="n">audio_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="234">        <span class="kn">import</span><span class="w"> </span><span class="nn">moviepy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
+</span><span data-line="235">
+</span><span data-line="236">        <span class="n">clip</span> <span class="o">=</span> <span class="n">clip</span><span class="o">.</span><span class="n">with_audio</span><span class="p">(</span><span class="n">mp</span><span class="o">.</span><span class="n">AudioFileClip</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">audio_path</span><span class="p">)))</span>
+</span><span data-line="237">
+</span><span data-line="238">    <span class="k">return</span> <span class="n">write_clip</span><span class="p">(</span>
+</span><span data-line="239">        <span class="n">clip</span><span class="p">,</span> <span class="n">output_path</span><span class="p">,</span> <span class="n">codec</span><span class="o">=</span><span class="n">codec</span><span class="p">,</span> <span class="n">audio_codec</span><span class="o">=</span><span class="n">audio_codec</span><span class="p">,</span> <span class="o">**</span><span class="n">write_kwargs</span>
+</span><span data-line="240">    <span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -395,7 +394,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=0e525676"></script>
+      <script src="../../_static/documentation_options.js?v=aa2ad26f"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
