@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import re
 import shutil
+import struct
+import zlib
 from importlib import import_module
 from pathlib import Path
 
@@ -38,14 +41,17 @@ def _picture(mall, ref, *names, store="environments"):
         Image.fromarray(pixels).save(path)
 
 
-def _entity(ref, *, store="environments", kind="environment"):
-    return AssetRef(kind=kind, id=ref, store=store, ref=ref)
+def _entity(ref, *, store="environments", kind="environment", **kw):
+    return AssetRef(kind=kind, id=ref, store=store, ref=ref, **kw)
 
 
-def _shot(*refs, **kw):
+AUTHORED = BurnsPath.from_start_end(Rect(0, 0, 1, 1), Rect(0.5, 0.5, 0.5, 0.5))
+
+
+def _shot(*refs, entity=None, **kw):
     options = kw.pop("options", {"move": "drift_right"})
     return Shot(id="s", renderer="burns", duration=1.0, options=options,
-                entities=[_entity(r) for r in refs or ("harbour",)], **kw)
+                entities=[_entity(r, **(entity or {})) for r in refs or ("harbour",)], **kw)
 
 
 @pytest.fixture
@@ -69,8 +75,7 @@ def test_the_entity_s_picture_and_the_options_make_the_path(mall):
 
 
 def test_a_stored_path_is_the_move_and_no_move_is_the_seed_s(mall):
-    authored = BurnsPath.from_start_end(Rect(0, 0, 1, 1), Rect(0.5, 0.5, 0.5, 0.5))
-    assert _bound(_shot(options={"move": authored.to_dict()}), mall)[1] == authored
+    assert _bound(_shot(options={"move": AUTHORED.to_dict()}), mall)[1] == AUTHORED
     auto = {seed: _bound(_shot(options={"seed": seed}), mall)[1] for seed in range(12)}
     still = _bound(_shot(), mall)[0]
     assert auto[3] == resolve_move("auto", image=still, aspect=ASPECT, seed=3)
@@ -81,6 +86,12 @@ def test_among_several_entities_the_shot_says_which(mall):
     _picture(mall, "alley", "alley.jpg")
     shot = _shot("harbour", "alley", options={"still": "alley"})
     assert _bound(shot, mall)[0].name == "alley.jpg"
+
+
+def test_a_voice_is_not_a_picture_to_choose_from(mall):
+    shot = _shot()
+    shot.entities.append(_entity("teller", store="voices", kind="voice"))
+    assert _bound(shot, mall)[0].name == "harbour.png"
 
 
 @pytest.mark.parametrize(
@@ -98,7 +109,16 @@ def test_among_several_entities_the_shot_says_which(mall):
         (_shot(options={"move": "whip"}), "unknown camera move"),
         (_shot(options={"move": "hold", "zoom": "big"}), "shot 's'"),
         (_shot(options={"mvoe": "hold"}), "mvoe"),
+        (_shot("broken", options={"move": AUTHORED.to_dict()}), "cannot identify"),
+        (_shot("huge", options={"move": AUTHORED.to_dict()}), "decompression bomb"),
+        (_shot(options={"seed": float("inf")}), "infinity"),
+        (_shot(options={"move": AUTHORED.to_dict(), "zoom": 2}), "does not use \\['zoom'\\]"),
+        (_shot(options={"move": "hold", "seed": 3}), "does not use \\['seed'\\]"),
         (_shot(camera=Camera(move="push_in")), "options.move"),
+        (_shot(step_hz=12), "step_hz"),
+        (_shot(policy={"locomotion": ["loco.glide"]}), "policy"),
+        (_shot(entity=dict(overrides={"mood": "dusk"})), "overrides"),
+        (_shot(entity=dict(stage={"x": 10})), "stage"),
         (_shot(actions=[{"kind": "tween", "target": "harbour", "property": "x", "to_value": 1.0, "duration": 1.0}]), "actions"),
     ],
 )
@@ -109,26 +129,53 @@ def test_what_a_shot_does_not_say_clearly_is_refused_and_an_validate_says_so_too
     mall["environments"].sidecar_path("gone", "gone.png").unlink()
     _picture(mall, "broken", "broken.png")
     mall["environments"].sidecar_path("broken", "broken.png").write_bytes(b"not a picture")
+    _picture(mall, "huge", "huge.png")
+    size = b"IHDR" + struct.pack(">IIBBBBB", 20_000, 20_000, 1, 0, 0, 0, 0)  # it says so, and stops there
+    header = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + size + struct.pack(">I", zlib.crc32(size))
+    mall["environments"].sidecar_path("huge", "huge.png").write_bytes(header + struct.pack(">I", 0) + b"IDAT")
     for ref, src in {"drawn": "a.svg", "outside": "../harbour/plates/harbour.png"}.items():
         mall["environments"][ref] = {"name": ref, "planes": [{"name": "p", "art": {"kind": "image", "src": src}}]}
     with pytest.raises(BurnsShotError, match=said):
         _bound(shot, mall)
-    assert any(said in f for f in _findings(shot, mall))
+    assert any(re.search(said, f) for f in _findings(shot, mall))
 
 
-def _findings(shot, mall):
-    """What ``an validate`` says of the shot under burns' own check."""
-    scene = SceneIR(meta=Meta(title="t", resolution=dict(width=SIZE[0], height=SIZE[1])), timeline=[shot])
+def _findings(shot, mall, *, size=SIZE):
+    """What ``an validate`` refuses of the shot under burns' own check."""
+    scene = SceneIR(meta=Meta(title="t", resolution=dict(width=size[0], height=size[1])), timeline=[shot])
     report = validate_semantic(
         scene, available_environments=mall and mall["environments"], available_props=mall and mall["props"]
     )
-    return [f.description for f in report.findings if f.description.startswith("shot 's'")]
+    return [
+        f.description for f in report.findings if f.severity == "error" and f.description.startswith("shot 's'")
+    ]
 
 
 def test_a_good_shot_validates_and_without_stores_only_the_shot_is_read(mall):
     assert _findings(_shot(), mall) == []
     assert _findings(_shot("nowhere"), None) == []
     assert _findings(_shot(options={"mvoe": 1}), None)
+
+
+def test_only_burns_shots_are_checked(mall):
+    other = _shot(options={"mvoe": 1}, camera=Camera(move="push_in"))
+    assert _findings(other.model_copy(update={"renderer": "cutout"}), mall) == []
+
+
+def test_a_stored_path_is_checked_against_the_film_s_own_shape(mall):
+    wide = BurnsPath.from_start_end(Rect(0, 0, 1, 1), Rect(0, 0, 1, 1), output_aspect=2.0)
+    shot = _shot(options={"move": wide.to_dict()})
+    assert _findings(shot, mall, size=(100, 50)) == []
+    assert _findings(shot, mall, size=(50, 100))
+    assert _findings(_shot(), mall, size=(100, 0)) == []  # a mistake of the scene, not of the shot
+
+
+def test_the_check_is_burns_own_and_comes_after_the_core_s():
+    from an.genres.registry import check_names, checks
+
+    assert check_names(owner="burns") == ("burns.shot",)
+    order = [check.name for check in checks("shot")]
+    assert order.index("burns.shot") > order.index("renderer")
 
 
 def test_the_options_are_the_resolver_s_arguments():
@@ -150,7 +197,7 @@ def test_the_package_declares_the_module_that_registers_the_renderer():
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
 def test_a_scene_s_shot_is_filmed_and_a_new_picture_changes_the_film(mall, tmp_path):
     ctx = RenderContext(mall=mall, work_dir=tmp_path / "work", fps=5, resolution=SIZE)
-    path = BurnsPath.from_start_end(Rect(0, 0, 0.5, 0.5), Rect(0.5, 0, 0.5, 0.5), easing="linear")
+    path = BurnsPath.from_start_end(Rect(0, 0, 0.5, 0.5), Rect(0.5, 0, 0.5, 0.5), easing="linear", output_aspect=ASPECT)
     shot = _shot(options={"move": path.to_dict()})
 
     def film():

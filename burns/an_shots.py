@@ -17,8 +17,12 @@ A shot with several entities says which it films with ``options.still: <entity i
 **The move** is burns' own (:data:`burns.MOVES`, or a :meth:`burns.BurnsPath.to_dict` document), resolved
 against the still at the film's aspect each time the shot is rendered, so replacing the picture frames the
 move again. It defaults to ``"auto"``, which ``seed`` picks. The other options are the arguments of
-:func:`burns.resolve_move` (:data:`OPTIONS`). ``Shot.camera`` is ``an``'s own vocabulary, which burns does
-not lower yet, and a still plays no actions: a shot that sets either is refused, rather than filmed without it.
+:func:`burns.resolve_move` (:data:`OPTIONS`).
+
+**What it does not read is refused**, rather than filmed without a word: every field of the shot and of the
+filmed entity outside :data:`SHOT_FIELDS` and :data:`ENTITY_FIELDS` (``Shot.camera`` is ``an``'s own
+vocabulary, which burns does not lower yet; a still plays no actions), and an option the move would ignore.
+The scene's own settings are not the shot's: ``Meta.step_hz`` steps tweens, and a camera move is not one.
 
 Importing this module registers the renderer and its ``an validate`` check. ``an`` does that by itself, through
 the ``an.renderers`` entry point, when burns is installed beside it. No shot keyer is registered, so ``an``
@@ -36,13 +40,21 @@ from an.adapters import register_renderer
 from an.engines import frame_stage_renderer
 from an.engines.capture import FrameStageError
 from an.genres.registry import SemanticCheck, check_names, register_check
-from an.stores._common import asset_references, inside_folder
+from an.stores import asset_references, inside_folder
+from PIL import Image as PIL_Image
 
 from burns.an_engine import BurnsEngine
 from burns.moves import resolve_move
 from burns.path import BurnsPath
 
-__all__ = ["OPTIONS", "BurnsShotError", "ShotEngine", "bind_shot"]
+__all__ = [
+    "ENTITY_FIELDS",
+    "OPTIONS",
+    "SHOT_FIELDS",
+    "BurnsShotError",
+    "ShotEngine",
+    "bind_shot",
+]
 
 #: The ``Shot.renderer`` value.
 RENDERER_NAME: str = "burns"
@@ -59,10 +71,46 @@ _MOVE_OPTIONS: tuple[str, ...] = tuple(
 )
 #: Every option a burns shot reads.
 OPTIONS: tuple[str, ...] = ("still", "move", *_MOVE_OPTIONS)
+#: The options a stored path has no use for (it is geometry already), and the one only ``"auto"`` reads.
+_NAMED_MOVE_OPTIONS: frozenset[str] = frozenset(
+    {"zoom", "focus", "easing", "seed", "content_box", "keep_inside_content_box"}
+)
+_AUTO_OPTIONS: frozenset[str] = frozenset({"seed"})
+
+#: The fields of a shot that show in a burns film: what burns reads, then what ``an`` does around any
+#: renderer (the cut into the shot, and the sound over it).
+SHOT_FIELDS: frozenset[str] = frozenset(
+    {"id", "renderer", "duration", "entities", "options"}
+    | {"transition", "sounds", "dialogue", "narration"}
+)
+#: The fields of the filmed entity that say which picture it is.
+ENTITY_FIELDS: frozenset[str] = frozenset({"kind", "id", "store", "ref", "library"})
+#: The order of the check: after ``an``'s own, which name a scene's more basic mistakes.
+_CHECK_ORDER: float = 100.0
+
+
+#: What a bad move, value or picture raises.
+_BAD_VALUES: tuple[type[Exception], ...] = (
+    TypeError,
+    ValueError,
+    OSError,
+    ArithmeticError,
+    PIL_Image.DecompressionBombError,
+)
 
 
 class BurnsShotError(FrameStageError):
     """A burns shot that does not say one still and one move; the message says what to write."""
+
+
+def _set_beyond(model: Any, fields: frozenset[str]) -> list[str]:
+    """The fields of an ``an`` document outside ``fields`` that say something."""
+    return sorted(
+        name
+        for name, field in type(model).model_fields.items()
+        if name not in fields
+        and getattr(model, name) != field.get_default(call_default_factory=True)
+    )
 
 
 def _refuse_what_is_not_read(shot: Any) -> None:
@@ -72,22 +120,29 @@ def _refuse_what_is_not_read(shot: Any) -> None:
         raise BurnsShotError(
             f"shot {shot.id!r}: a burns shot does not read option(s) {unknown}; it reads {list(OPTIONS)}"
         )
-    if shot.camera is not None:
+    unread = _set_beyond(shot, SHOT_FIELDS)
+    if unread:
         raise BurnsShotError(
-            f"shot {shot.id!r}: a burns shot does not read `camera`; say the move in options.move"
+            f"shot {shot.id!r}: a burns shot films a still along options.move, and does not read {unread}"
         )
-    if shot.actions:
+    move = shot.options.get("move", DFLT_MOVE)
+    idle = set() if move == "auto" else _AUTO_OPTIONS
+    if not isinstance(move, str):
+        idle = _NAMED_MOVE_OPTIONS
+    unused = sorted(idle & set(shot.options))
+    if unused:
         raise BurnsShotError(
-            f"shot {shot.id!r}: a burns shot films a still, so it plays no actions"
+            f"shot {shot.id!r}: this options.move does not use {unused}"
         )
 
 
 def _still_entity(shot: Any) -> Any:
-    """The entity the shot films: ``options.still``, else its only one."""
+    """The entity the shot films: ``options.still``, else its only one (a voice is not seen)."""
     wanted = shot.options.get("still")
-    ids = [entity.id for entity in shot.entities]
+    seen = [entity for entity in shot.entities if entity.kind != "voice"]
+    ids = [entity.id for entity in seen]
     if wanted is None and len(ids) == 1:
-        return shot.entities[0]
+        return seen[0]
     if wanted is None:
         raise BurnsShotError(
             f"shot {shot.id!r}: a burns shot films one entity's picture, and this one has "
@@ -101,13 +156,16 @@ def _still_entity(shot: Any) -> Any:
         raise BurnsShotError(
             f"shot {shot.id!r}: options.still is {wanted!r}, and the shot's entities are {ids}"
         )
-    return shot.entities[ids.index(wanted)]
+    return seen[ids.index(wanted)]
 
 
 def _still_path(shot: Any, mall: Mapping[str, Any]) -> Path:
     """The picture file of the entity the shot films."""
     entity = _still_entity(shot)
     where = f"shot {shot.id!r}: {entity.id!r} ({entity.store}/{entity.ref})"
+    unread = _set_beyond(entity, ENTITY_FIELDS)
+    if unread:
+        raise BurnsShotError(f"{where} sets {unread}, which a burns shot does not read")
     store = mall.get(entity.store)
     if store is None or entity.ref not in store:
         raise BurnsShotError(f"{where} is not in the project")
@@ -139,17 +197,19 @@ def bind_shot(
 ) -> tuple[Path, BurnsPath]:
     """The picture ``shot`` films and the path over it, for a film of ``aspect`` (width / height).
 
-    Raises :class:`BurnsShotError` when the shot does not name one still in ``mall``, sets an option or a
-    camera burns does not read, or asks for a move :func:`burns.resolve_move` refuses.
+    Raises :class:`BurnsShotError` when the shot does not name one still in ``mall`` that opens, sets
+    something burns does not read, or asks for a move :func:`burns.resolve_move` refuses.
     """
     _refuse_what_is_not_read(shot)
     still = _still_path(shot, mall)
     options = {k: v for k, v in shot.options.items() if k in _MOVE_OPTIONS}
     try:
+        with PIL_Image.open(still) as picture:
+            picture.load()  # a stored path never looks at the picture, and the film will
         path = resolve_move(
             shot.options.get("move", DFLT_MOVE), image=still, aspect=aspect, **options
         )
-    except (TypeError, ValueError, OSError) as error:  # a bad move, value or picture
+    except _BAD_VALUES as error:
         raise BurnsShotError(f"shot {shot.id!r}: {error}") from error
     return still, path
 
@@ -175,6 +235,8 @@ def _check_shot(ctx: Any) -> None:
     if shot.renderer != RENDERER_NAME:
         return
     film = ctx.scene.meta.resolution
+    if film.width <= 0 or film.height <= 0:  # not this shot's mistake
+        film = type(film)()
     try:
         _refuse_what_is_not_read(shot)
         if _still_entity(shot).store in ctx.stores:
@@ -189,6 +251,8 @@ if "burns.shot" not in check_names():  # a reload of this module registers nothi
         SemanticCheck(
             "burns.shot",
             _check_shot,
+            order=_CHECK_ORDER,
             description="a burns shot names one still and one move",
-        )
+        ),
+        owner=RENDERER_NAME,
     )
