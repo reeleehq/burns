@@ -76,6 +76,8 @@ _NAMED_MOVE_OPTIONS: frozenset[str] = frozenset(
     {"zoom", "focus", "easing", "seed", "content_box", "keep_inside_content_box"}
 )
 _AUTO_OPTIONS: frozenset[str] = frozenset({"seed"})
+#: The option only a stored path has a use for: a named move is made for the film's shape.
+_PATH_OPTIONS: frozenset[str] = frozenset({"on_aspect_mismatch"})
 
 #: The fields of a shot that show in a burns film: what burns reads, then what ``an`` does around any
 #: renderer (the cut into the shot, and the sound over it).
@@ -104,13 +106,16 @@ class BurnsShotError(FrameStageError):
 
 
 def _set_beyond(model: Any, fields: frozenset[str]) -> list[str]:
-    """The fields of an ``an`` document outside ``fields`` that say something."""
-    return sorted(
+    """The fields of an ``an`` document outside ``fields`` that say something, misspelt ones included."""
+    declared = type(model).model_fields
+    said = [
         name
-        for name, field in type(model).model_fields.items()
+        for name, field in declared.items()
         if name not in fields
-        and getattr(model, name) != field.get_default(call_default_factory=True)
-    )
+        and getattr(model, name)
+        not in (field.get_default(call_default_factory=True), {}, [])
+    ]
+    return sorted([*said, *(model.model_extra or {})])
 
 
 def _refuse_what_is_not_read(shot: Any) -> None:
@@ -126,9 +131,12 @@ def _refuse_what_is_not_read(shot: Any) -> None:
             f"shot {shot.id!r}: a burns shot films a still along options.move, and does not read {unread}"
         )
     move = shot.options.get("move", DFLT_MOVE)
-    idle = set() if move == "auto" else _AUTO_OPTIONS
     if not isinstance(move, str):
         idle = _NAMED_MOVE_OPTIONS
+    else:
+        idle = _PATH_OPTIONS | (set() if move == "auto" else _AUTO_OPTIONS)
+    if "focus" in shot.options and not shot.options.get("keep_inside_content_box"):
+        idle = idle | {"content_box"}  # it says where to look for what `focus` names
     unused = sorted(idle & set(shot.options))
     if unused:
         raise BurnsShotError(

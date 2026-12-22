@@ -115,6 +115,11 @@ def test_a_voice_is_not_a_picture_to_choose_from(mall):
         (_shot(options={"move": AUTHORED.to_dict(), "zoom": 2}), "does not use \\['zoom'\\]"),
         (_shot(options={"move": "hold", "seed": 3}), "does not use \\['seed'\\]"),
         (_shot(camera=Camera(move="push_in")), "options.move"),
+        (_shot(options={"move": "hold", "on_aspect_mismatch": "refit"}), "on_aspect_mismatch"),
+        (_shot(options={"focus": [0, 0, 0.5, 0.5], "content_box": [0, 0, 1, 1]}), "content_box"),
+        (_shot("cut_short", options={"move": AUTHORED.to_dict()}), "truncated"),
+        (_shot(move="push_in"), "does not read \\['move'\\]"),  # it belongs in the options
+        (_shot(entity=dict(overides={"mood": "dusk"})), "overides"),
         (_shot(step_hz=12), "step_hz"),
         (_shot(policy={"locomotion": ["loco.glide"]}), "policy"),
         (_shot(entity=dict(overrides={"mood": "dusk"})), "overrides"),
@@ -129,6 +134,9 @@ def test_what_a_shot_does_not_say_clearly_is_refused_and_an_validate_says_so_too
     mall["environments"].sidecar_path("gone", "gone.png").unlink()
     _picture(mall, "broken", "broken.png")
     mall["environments"].sidecar_path("broken", "broken.png").write_bytes(b"not a picture")
+    _picture(mall, "cut_short", "cut_short.png")
+    whole = mall["environments"].sidecar_path("cut_short", "cut_short.png")
+    whole.write_bytes(whole.read_bytes()[:-60])
     _picture(mall, "huge", "huge.png")
     size = b"IHDR" + struct.pack(">IIBBBBB", 20_000, 20_000, 1, 0, 0, 0, 0)  # it says so, and stops there
     header = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + size + struct.pack(">I", zlib.crc32(size))
@@ -155,6 +163,19 @@ def test_a_good_shot_validates_and_without_stores_only_the_shot_is_read(mall):
     assert _findings(_shot(), mall) == []
     assert _findings(_shot("nowhere"), None) == []
     assert _findings(_shot(options={"mvoe": 1}), None)
+
+
+def test_what_an_does_around_any_shot_is_accepted(mall):
+    shot = _shot(
+        options={"focus": [0, 0, 0.5, 0.5], "content_box": [0, 0, 1, 1], "keep_inside_content_box": True},
+        entity=dict(library="environment.harbour@v001", overrides={}),
+        transition={"kind": "fade", "duration": 0.2},
+        sounds=[{"sound": "bell", "at": 0.1}],
+        dialogue=[{"speaker": "teller", "text": "Calm today."}],
+        narration=[{"text": "A calm day."}],
+        policy={},
+    )
+    assert _bound(shot, mall)[0].name == "harbour.png"
 
 
 def test_only_burns_shots_are_checked(mall):
