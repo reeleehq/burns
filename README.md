@@ -49,6 +49,8 @@ ken_burns_video("photo.jpg")  # → photo_kenburns.mp4
 
 That's it. The result is an mp4 that slowly zooms into the center of `photo.jpg`.
 
+The picture is filmed as a viewer shows it: a photo the camera turned (EXIF orientation) is upright, 16-bit grey is scaled to 8 bits, and transparent parts are white. A move is planned on that same picture. For another colour behind a transparent one, lay it over that colour first and pass the image.
+
 ## Render backends
 
 `ken_burns_video(..., backend=...)` picks how the frames are made:
@@ -203,7 +205,7 @@ An override is returned exactly as authored. If its `output_aspect` contradicts 
 resolve_move(panel.path, image=still, aspect=9 / 16, on_aspect_mismatch="refit")
 ```
 
-**Caching a render? Put `burns.RESOLVER_IMPL_VERSION` in the key.** A stored panel is an intent, so the pixels it becomes are decided by constants in this module (`DFLT_ZOOM`, `DRIFT_TRAVEL`, `DRIFT_SPAN`, `DRIFT_MIN_ROOM`, `AUTO_WEIGHTS`). Retune any of them and an unchanged panel renders differently — so a key built from the panel alone serves the old frames forever, or produces a cut that silently disagrees with its siblings. It is `nw.Transform.impl_version`'s contract, *a lock not a receipt*: bumped when the geometry changes, left alone for a docstring. Deliberately **not** the package version, so a burns release that touches only the renderer invalidates nobody's cut.
+**Caching a render? Put `burns.RESOLVER_IMPL_VERSION` in the key.** A stored panel is an intent, so the pixels it becomes are decided by constants in this module (`DFLT_ZOOM`, `DRIFT_TRAVEL`, `DRIFT_SPAN`, `DRIFT_MIN_ROOM`, `AUTO_WEIGHTS`) and by how the picture is loaded. Change any of them and an unchanged panel renders differently — so a key built from the panel alone serves the old frames forever, or produces a cut that silently disagrees with its siblings. It is `nw.Transform.impl_version`'s contract, *a lock not a receipt*: bumped when the geometry changes, left alone for a docstring. Deliberately **not** the package version, so a burns release that touches only the renderer invalidates nobody's cut.
 
 **`seed` is not a position.** Deriving motion from a panel's ordinal (`i % 2` for the style, `i % 4` for the zoom) means reordering one panel changes the camera on every panel after it, and "keep this move, change this picture" cannot be said at all. `resolve_move` is a pure function of its arguments and never of a position: mint a `seed` once, store it beside the move, and the move survives every reorder.
 

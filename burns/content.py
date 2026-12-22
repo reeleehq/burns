@@ -62,22 +62,57 @@ DFLT_KEEP_BOX: Box = (0.15, 0.15, 0.7, 0.7)
 DFLT_KEEP_PAD: float = 0.18
 
 
-def as_pil(image: Any):
-    """Open / convert ``image`` (path, ``PIL.Image``, or ndarray) to a PIL image.
+#: What shows through the transparent parts of a picture: white, the page a
+#: logo, a chart or a line drawing with no background was made to sit on.
+MATTE: tuple[int, int, int] = (255, 255, 255)
 
-    The single entry point for "the caller gave me *some* kind of image". Used
-    by every function here that needs pixels or a size, so a new accepted input
-    type is added in one place — and so a path is opened once per call rather
-    than once per function that wants it.
+#: The EXIF tag that says how a photo is turned (1, or absent: it is not).
+_EXIF_ORIENTATION = 0x0112
+
+
+def as_pil(image: Any):
+    """Load ``image`` (path, ``PIL.Image``, or ndarray) as the picture a viewer shows.
+
+    The single entry point for "the caller gave me *some* kind of image". Every
+    function here that needs pixels or a size goes through it, the renderers
+    included, so a move is planned on the picture that is filmed:
+
+    - a photo turned by its EXIF orientation is turned upright;
+    - 16-bit grey is scaled to 8 bits (Pillow's own conversion clips it to white);
+    - transparent parts show :data:`MATTE`, not the colour hidden under them.
+
+    Any other picture is returned as Pillow opens it, in its own mode.
+
+    >>> import numpy as np
+    >>> as_pil(np.full((2, 3), 20000, dtype="uint16")).getpixel((0, 0))
+    78
+    >>> as_pil(np.zeros((2, 3, 4), dtype="uint8")).getpixel((0, 0))
+    (255, 255, 255)
     """
-    from PIL import Image as PIL_Image
+    from PIL import Image as PIL_Image, ImageOps
     import numpy as np
 
     if isinstance(image, np.ndarray):
-        return PIL_Image.fromarray(image)
-    if isinstance(image, PIL_Image.Image):
-        return image
-    return PIL_Image.open(image)
+        img = PIL_Image.fromarray(image)
+    elif isinstance(image, PIL_Image.Image):
+        img = image
+    else:
+        img = PIL_Image.open(image)
+
+    if img.getexif().get(_EXIF_ORIENTATION, 1) != 1:
+        img = ImageOps.exif_transpose(img)
+    if img.mode.startswith("I"):
+        values = np.asarray(img)
+        # "I" is 32 bits wide, but holds 16-bit grey where Pillow has read a file so
+        if img.mode != "I" or values.max(initial=0) > 255:
+            values = values / 257
+        img = PIL_Image.fromarray(values.round().clip(0, 255).astype("uint8"))
+    if img.has_transparency_data:
+        img = img.convert("RGBA")
+        img = PIL_Image.alpha_composite(
+            PIL_Image.new("RGBA", img.size, (*MATTE, 255)), img
+        ).convert("RGB")
+    return img
 
 
 def pad_box(box: Box, pad: float = DFLT_KEEP_PAD) -> Box:

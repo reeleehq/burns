@@ -855,7 +855,8 @@ class TestGeometryIsPinned:
             "commit, then update this pin"
         )
         # 2: diffuse saliency is a centre hint, and content_box (burns#21)
-        assert RESOLVER_IMPL_VERSION == 2
+        # 3: planned on the picture as a viewer shows it (burns#56)
+        assert RESOLVER_IMPL_VERSION == 3
 
     def test_the_seed_is_mixed_not_taken_modulo(self):
         """Cross-process stability alone does not prove the seed is scrambled
