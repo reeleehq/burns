@@ -43,6 +43,7 @@
    :recursive:
 
    an_engine
+   an_shots
    backends
    content
    easing

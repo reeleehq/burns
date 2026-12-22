@@ -1,4 +1,4 @@
-> built 2026-12-21 14:55 UTC from 41753d0 (main) · burns 0.0.35. Details: build_info.json
+> built 2026-12-22 04:18 UTC from 2075b62 (main) · burns 0.0.36. Details: build_info.json
 
 # index.html.md
 
@@ -242,8 +242,28 @@ from burns import ken_burns_path
 from burns.an_engine import burns_renderer
 
 renderer = burns_renderer("photo.jpg", ken_burns_path(1, style="push"))
-renderer.render(Shot(id="pan", renderer="burns", duration=4.0), RenderContext(mall={}, work_dir=".", fps=30, resolution=(1280, 720)))
+renderer.render(
+    Shot(id="pan", renderer="burns", duration=4.0),
+    RenderContext(mall={}, work_dir=".", fps=30, resolution=(1280, 720)),
+)
 ```
+
+In a `scene.md`, a shot marked `(burns)` films a still: installing burns beside `an` is enough. The picture is the one image the shot’s entity names in its project store, and the options are a move (a name from `MOVES`, or a stored `BurnsPath`) and the arguments of `resolve_move`:
+
+```markdown
+## Shot harbour (burns)
+
+```yaml shot
+duration: 6
+options: {move: push_in, zoom: 1.3, focus: [0.4, 0.2, 0.3, 0.4]}
+```
+
+```yaml entities
+- {kind: environment, id: harbour, store: environments, ref: harbour}
+```
+```
+
+The move is resolved against the picture at every render, so a new picture is framed afresh. A shot with several entities says which it films (`still: <entity id>`). `camera` and `actions` are refused: `an`’s camera vocabulary is not lowered to crops yet. `an validate` reports a shot that names no picture or an unknown move.
 
 ## API
 
@@ -2761,18 +2781,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-21 14:55 UTC** from commit 41753d0 on branch main, for **burns 0.0.35** (from pyproject.toml).
+This documentation was built on **2026-12-22 04:18 UTC** from commit 2075b62 on branch main, for **burns 0.0.36** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.35) is behind the latest release on PyPI (0.0.36): `pip install burns` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 41753d07992d403b920aca6af8d58a746d04474e |
+| Commit              | 2075b62ae2651f975df0644e71c23bdebbc3d501 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -2783,9 +2801,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/burns                                                                |
-| Run          | 50826983951                                                                   |
+| Run          | 50970372146                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 41753d07992d403b920aca6af8d58a746d04474e (in the history of the built commit) |
+| Event commit | 2075b62ae2651f975df0644e71c23bdebbc3d501 (in the history of the built commit) |
 
 ## Tools
 
@@ -2810,13 +2828,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.36, newer than the documented version (0.0.35).
+Latest release: 0.0.36, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/burns && cd burns
-git checkout 41753d07992d403b920aca6af8d58a746d04474e
+git checkout 2075b62ae2651f975df0644e71c23bdebbc3d501
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
