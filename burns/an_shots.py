@@ -3,13 +3,18 @@
 :mod:`burns.an_engine` films a given image along a given path. This module lets a **scene** say which:
 the picture is the shot's entity, the move is in its options.
 
-.. code-block:: yaml
+.. code-block:: markdown
 
-    renderer: burns
+    ## Shot harbour (burns)
+
+    ```yaml shot
     duration: 6
-    entities:
-      - {kind: environment, id: harbour, store: environments, ref: harbour}
     options: {move: push_in, zoom: 1.3, focus: [0.4, 0.2, 0.3, 0.4]}
+    ```
+
+    ```yaml entities
+    - {kind: environment, id: harbour, store: environments, ref: harbour}
+    ```
 
 **The still** is the one picture file the entity's document names (an environment with one image plane, say).
 A shot with several entities says which it films with ``options.still: <entity id>``.
@@ -22,6 +27,7 @@ move again. It defaults to ``"auto"``, which ``seed`` picks. The other options a
 **What it does not read is refused**, rather than filmed without a word: every field of the shot and of the
 filmed entity outside :data:`SHOT_FIELDS` and :data:`ENTITY_FIELDS` (``Shot.camera`` is ``an``'s own
 vocabulary, which burns does not lower yet; a still plays no actions), and an option the move would ignore.
+A misspelt key in a ``yaml shot`` block is out of its reach: ``an`` drops it while reading ``scene.md``.
 The scene's own settings are not the shot's: ``Meta.step_hz`` steps tweens, and a camera move is not one.
 
 Importing this module registers the renderer and its ``an validate`` check. ``an`` does that by itself, through
@@ -135,7 +141,9 @@ def _refuse_what_is_not_read(shot: Any) -> None:
         idle = _NAMED_MOVE_OPTIONS
     else:
         idle = _PATH_OPTIONS | (set() if move == "auto" else _AUTO_OPTIONS)
-    if "focus" in shot.options and not shot.options.get("keep_inside_content_box"):
+    if shot.options.get("focus") is not None and not shot.options.get(
+        "keep_inside_content_box"
+    ):
         idle = idle | {"content_box"}  # it says where to look for what `focus` names
     unused = sorted(idle & set(shot.options))
     if unused:

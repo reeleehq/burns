@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import inspect
 import re
 import shutil
 import struct
+import textwrap
 import zlib
 from importlib import import_module
 from pathlib import Path
@@ -163,6 +165,22 @@ def test_a_good_shot_validates_and_without_stores_only_the_shot_is_read(mall):
     assert _findings(_shot(), mall) == []
     assert _findings(_shot("nowhere"), None) == []
     assert _findings(_shot(options={"mvoe": 1}), None)
+
+
+def test_the_documented_shot_is_what_an_reads_from_a_scene_file(mall):
+    from an.ir.sync import markdown_to_ir
+
+    documented = inspect.getdoc(an_shots).split(".. code-block:: markdown")[1]
+    shot_md = textwrap.dedent(documented.split("**The still**")[0]).strip()
+    assert shot_md in (Path(__file__).parent.parent / "README.md").read_text("utf-8")
+    [shot] = markdown_to_ir(f"# Harbour\n\n{shot_md}\n").timeline
+    assert (shot.renderer, shot.duration, len(shot.entities)) == ("burns", 6, 1)
+    assert shot.options["move"] == "push_in"
+    _bound(shot, mall)
+
+
+def test_a_focus_of_none_is_no_focus(mall):
+    _bound(_shot(options={"focus": None, "content_box": [0, 0, 1, 1]}), mall)
 
 
 def test_what_an_does_around_any_shot_is_accepted(mall):
