@@ -42,7 +42,6 @@ export {
 export {
   burnsKeyframes,
   coverSize,
-  DFLT_KEYFRAME_STEPS,
   type TransformKeyframe,
 } from './css-keyframes.js';
 export {
