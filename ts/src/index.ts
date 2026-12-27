@@ -40,6 +40,11 @@ export {
   type CssPreview,
 } from './css-preview.js';
 export {
+  burnsKeyframes,
+  coverSize,
+  type TransformKeyframe,
+} from './css-keyframes.js';
+export {
   exportWebCodecsVideo,
   isWebCodecsSupported,
   type WebCodecsExportOptions,
