@@ -29,8 +29,7 @@ sampleBox(path, 0.5, imgW, imgH, outW, outH);
 
 ### Live CSS preview (no re-rasterizing)
 
-`cssPreviewAt` turns `evaluate(t)` into a GPU-friendly CSS transform on an
-`<img>`, so a preview scrubs with `transform` alone:
+`cssPreviewAt` turns `evaluate(t)` into the size and `transform` of an `<img>`, for a preview you scrub:
 
 ```ts
 const css = cssPreviewAt(path, t, { imageAspect: 16 / 9, outputAspect: 1 });
@@ -41,6 +40,17 @@ img.style.transformOrigin = css.transformOrigin;
 ```
 
 See `cssPreviewAt`'s docs for the expected `.kb-viewport` / `.kb-img` DOM.
+
+Each `cssPreviewAt` changes `width` and `height`, so the page is laid out again. To *play* a path, hand the browser `burnsKeyframes`, which change `transform` only:
+
+```ts
+import { burnsKeyframes, coverSize, kenBurnsPath } from 'kenburnz';
+
+const shape = { imageAspect: 3 / 2, outputAspect: 9 / 16 };
+Object.assign(img.style, { position: 'absolute', top: 0, left: 0, maxWidth: 'none', ...coverSize(shape.imageAspect, shape.outputAspect) });
+const move = img.animate(burnsKeyframes(kenBurnsPath(3), shape), { duration: 16_000, direction: 'alternate', iterations: Infinity });
+move.pause();
+```
 
 ### Export to video (browser, WebCodecs)
 
