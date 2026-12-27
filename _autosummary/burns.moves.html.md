@@ -263,8 +263,8 @@ Resolve an authored camera intent against `image` into a path.
   * **zoom** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – 
 
     the end magnification. A pure function of the arguments — never
-    jittered by `seed` or by a position — but \*\*bounded at both
-    ends\*\*, so the number you pass is a request:
+    jittered by `seed` or by a position — but **bounded at both
+    ends**, so the number you pass is a request:
     * capped so the padded keep-region stays framed. A `focus`
       filling the frame therefore yields a nearly static move; the fix
       is a tighter `focus`, not a bigger `zoom`. A keep-region

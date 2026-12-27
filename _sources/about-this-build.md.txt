@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-22 05:04 UTC** from commit <a href="https://github.com/reeleehq/burns/commit/345587d9c2acc7ad5d67d3f8db23b77412807014"><code>345587d</code></a> on branch <code>main</code>, for **burns 0.0.37** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-27 10:14 UTC** from commit <a href="https://github.com/reeleehq/burns/commit/2b9c1f0643ce7727ff4411ed87652914f7051f34"><code>2b9c1f0</code></a> on branch <code>main</code>, for **burns 0.0.38** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/burns/commit/345587d9c2acc7ad5d67d3f8db23b77412807014"><code>345587d9c2acc7ad5d67d3f8db23b77412807014</code></a> |
+| Commit | <a href="https://github.com/reeleehq/burns/commit/2b9c1f0643ce7727ff4411ed87652914f7051f34"><code>2b9c1f0643ce7727ff4411ed87652914f7051f34</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,15 +26,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>reeleehq/burns</code> |
-| Run | <a href="https://github.com/reeleehq/burns/actions/runs/50977088790">50977088790</a> |
+| Run | <a href="https://github.com/reeleehq/burns/actions/runs/52093066563">52093066563</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>345587d9c2acc7ad5d67d3f8db23b77412807014</code> (in the history of the built commit) |
+| Event commit | <code>2b9c1f0643ce7727ff4411ed87652914f7051f34</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.26 |
+| epythet | 0.2.32 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -53,14 +53,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/burns/0.0.37/">0.0.37</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/burns/0.0.38/">0.0.38</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/burns && cd burns
-git checkout 345587d9c2acc7ad5d67d3f8db23b77412807014
-pip install "epythet==0.2.26"
+git checkout 2b9c1f0643ce7727ff4411ed87652914f7051f34
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

@@ -2,8 +2,8 @@
 
 The render-agnostic Ken Burns motion spec: [`BurnsPath`](#burns.path.BurnsPath).
 
-A [`BurnsPath`](#burns.path.BurnsPath) is the single source of truth for \*how the virtual camera
-moves over a still image\* — pure data, no image, no encoder, no frame count.
+A [`BurnsPath`](#burns.path.BurnsPath) is the single source of truth for *how the virtual camera
+moves over a still image* — pure data, no image, no encoder, no frame count.
 Its one job is [`BurnsPath.evaluate()`](#burns.path.BurnsPath.evaluate): given a normalized clock time
 `t in [0, 1]` it returns the [`Rect`](burns.rect.html.md#burns.rect.Rect) viewport at that
 instant. That pure `t -> Rect` primitive is what makes the motion unit-

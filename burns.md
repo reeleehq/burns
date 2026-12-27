@@ -1,4 +1,4 @@
-> built 2026-12-22 05:04 UTC from 345587d (main) · burns 0.0.37. Details: build_info.json
+> built 2026-12-27 10:14 UTC from 2b9c1f0 (main) · burns 0.0.38. Details: build_info.json
 
 # index.html.md
 
@@ -37,7 +37,7 @@ ken_burns_video(
 |-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
 | ![push](https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_push.gif) | ![drift](https://raw.githubusercontent.com/reeleehq/burns/main/assets/demo_drift.gif) |
 
-The full script that generated this still and these GIFs is [`misc/generate_demo.py`](misc/generate_demo.py).
+The full script that generated this still and these GIFs is [`misc/generate_demo.py`]().
 
 ## Quickstart
 
@@ -231,7 +231,7 @@ ken_burns_film(panels, saveas="film.mp4", fps=30, audio_path="narration.mp3")
 
 ## Interop: one spec, many renderers
 
-A `BurnsPath` serializes to a small versioned JSON document via `path.to_dict()` (and back via `BurnsPath.from_dict(...)`). That is the wire format, and it is already shared across two languages: [`kenburnz`](https://www.npmjs.com/package/kenburnz) is a TypeScript port of the same `evaluate(t)` math, living in this repo’s [`ts/`](ts) directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs `.webm` exporter, and `mountPathEntry` — a headless component for *authoring* a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.
+A `BurnsPath` serializes to a small versioned JSON document via `path.to_dict()` (and back via `BurnsPath.from_dict(...)`). That is the wire format, and it is already shared across two languages: [`kenburnz`](https://www.npmjs.com/package/kenburnz) is a TypeScript port of the same `evaluate(t)` math, living in this repo’s [`ts/`]() directory and published to npm. It is pinned to the Python side by a shared golden-vector fixture, and adds browser-only pieces: a zero-cost CSS transform preview, a WebCodecs `.webm` exporter, and `mountPathEntry` — a headless component for *authoring* a path in a UI. It is young (0.0.1), and its browser-only paths are verified locally rather than in CI. No renderer owns the motion.
 
 ### As an engine for `an` shots
 
@@ -1027,8 +1027,8 @@ Resolve an authored camera intent against `image` into a path.
   * **zoom** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – 
 
     the end magnification. A pure function of the arguments — never
-    jittered by `seed` or by a position — but \*\*bounded at both
-    ends\*\*, so the number you pass is a request:
+    jittered by `seed` or by a position — but **bounded at both
+    ends**, so the number you pass is a request:
     * capped so the padded keep-region stays framed. A `focus`
       filling the frame therefore yields a nearly static move; the fix
       is a tighter `focus`, not a bigger `zoom`. A keep-region
@@ -2057,8 +2057,8 @@ Resolve an authored camera intent against `image` into a path.
   * **zoom** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – 
 
     the end magnification. A pure function of the arguments — never
-    jittered by `seed` or by a position — but \*\*bounded at both
-    ends\*\*, so the number you pass is a request:
+    jittered by `seed` or by a position — but **bounded at both
+    ends**, so the number you pass is a request:
     * capped so the padded keep-region stays framed. A `focus`
       filling the frame therefore yields a nearly static move; the fix
       is a tighter `focus`, not a bigger `zoom`. A keep-region
@@ -2183,8 +2183,8 @@ True
 
 The render-agnostic Ken Burns motion spec: [`BurnsPath`](_autosummary/burns.path.html.md#burns.path.BurnsPath).
 
-A [`BurnsPath`](_autosummary/burns.path.html.md#burns.path.BurnsPath) is the single source of truth for \*how the virtual camera
-moves over a still image\* — pure data, no image, no encoder, no frame count.
+A [`BurnsPath`](_autosummary/burns.path.html.md#burns.path.BurnsPath) is the single source of truth for *how the virtual camera
+moves over a still image* — pure data, no image, no encoder, no frame count.
 Its one job is [`BurnsPath.evaluate()`](_autosummary/burns.path.html.md#burns.path.BurnsPath.evaluate): given a normalized clock time
 `t in [0, 1]` it returns the [`Rect`](_autosummary/burns.rect.html.md#burns.rect.Rect) viewport at that
 instant. That pure `t -> Rect` primitive is what makes the motion unit-
@@ -2808,7 +2808,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 05:04 UTC** from commit 345587d on branch main, for **burns 0.0.37** (from pyproject.toml).
+This documentation was built on **2026-12-27 10:14 UTC** from commit 2b9c1f0 on branch main, for **burns 0.0.38** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -2817,7 +2817,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 345587d9c2acc7ad5d67d3f8db23b77412807014 |
+| Commit              | 2b9c1f0643ce7727ff4411ed87652914f7051f34 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -2828,15 +2828,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/burns                                                                |
-| Run          | 50977088790                                                                   |
+| Run          | 52093066563                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 345587d9c2acc7ad5d67d3f8db23b77412807014 (in the history of the built commit) |
+| Event commit | 2b9c1f0643ce7727ff4411ed87652914f7051f34 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -2855,14 +2855,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.37, the same as the documented version.
+Latest release: 0.0.38, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/burns && cd burns
-git checkout 345587d9c2acc7ad5d67d3f8db23b77412807014
-pip install "epythet==0.2.26"
+git checkout 2b9c1f0643ce7727ff4411ed87652914f7051f34
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
